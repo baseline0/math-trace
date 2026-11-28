@@ -4,13 +4,15 @@
 
 Run one command on a fresh clone of the release tag, read the report it writes, and sign off on that report. The command is `just reference-check`, which defaults to the flagship reference `sidorenko-turan`. Passing it is the v1.0.0 gate.
 
+This guide describes the procedure, not a claim that the gate currently passes. The exact commands, observed output and scope limits of the last recorded run are in [REFERENCE-CHECK-EVIDENCE.md](REFERENCE-CHECK-EVIDENCE.md).
+
 The reference reproduces one result: a Turán-density bound for r-uniform hypergraphs with r ≥ 3. The paper proves that bound. It is not a proof of Sidorenko's conjecture. The [README](../README.md) gives the statement and the background.
 
 ---
 
 ## What the gate checks
 
-`just reference-check` runs the registry entry for `sidorenko-turan` in [`src/math_trace/reference_check.py`](../src/math_trace/reference_check.py). It establishes the following, all from one checkout:
+`just reference-check` runs the registry entry for `sidorenko-turan` in [`src/math_trace/reference_check/`](../src/math_trace/reference_check/__init__.py). It establishes the following, all from one checkout:
 
 1. The required files exist: [`build_table.py`](../examples/sidorenko-turan/build_table.py), [`lean_statement.lean`](../examples/sidorenko-turan/lean_statement.lean), and [`formalization.json`](../examples/sidorenko-turan/formalization.json).
 2. The build runs twice. Every output (`generated/gap_table.json`) is hashed with SHA-256. The two runs must give identical hashes, and the output must not be empty.
