@@ -1,0 +1,5 @@
+schema_version: 1
+siblings:
+  fleet-base:
+    role: dependency
+    pin: d68e6f1707686951932c29e0de16923600b6c77b
