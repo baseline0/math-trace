@@ -1,7 +1,7 @@
 """Key quantum-computing formulas, each with a source and a sympy check (quantum-computing workplan, W6).
 
-A formula holds when its residual simplifies to zero. Matrix residuals hold when every entry does. The sources are
-textbook and paper references; section pinpoints are not given here and should be confirmed against the source.
+A formula holds when its residual simplifies to zero. Matrix residuals hold when every entry does. Each source is a
+textbook or paper reference with a chapter/section pinpoint (guarded by tests); the source text is not re-verified here.
 
 The catalog, catalogs/quantum_formulas.json, is written by this module (python -m math_trace.quantum_formulas). It holds
 only formulas whose residual holds, so a consumer cannot receive a formula that fails its check. equations-history

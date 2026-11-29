@@ -38,6 +38,14 @@ def test_every_formula_has_a_stable_id_and_relative_source():
         assert record["verification"]["records"][0]["by"] == "sympy residual check"
 
 
+def test_provenance_sources_match_the_formula_sources():
+    payload = export_equation_provenance(commit="abc123")
+
+    assert {name: record["source"] for name, record in payload["equations"].items()} == {
+        formula.name: formula.source for formula in FORMULAS
+    }
+
+
 def test_verification_is_narrow_and_omits_unverified_statuses():
     payload = export_equation_provenance(commit="abc123")
 
