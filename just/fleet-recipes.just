@@ -2,16 +2,42 @@
 # Verify with `fleet recipe-wrappers check --repo .`; regenerate with `--apply`.
 # Import from the repo justfile: import 'just/fleet-recipes.just'
 
+# Gate steps for this command; printed by just -n, silent in a real run.
+[private]
+_commit-gate-plan:
+    @# 1. staged set: git diff --cached --name-only; FILES must match the index
+    @# 2. preflight: pyproject.toml and installed pre-commit/pre-push hooks
+    @# 3. repo lock: flock on the git common dir fleet.lock
+    @# 4. git commit -m MESSAGE (pre-commit hooks, then commit-msg attribution check)
+    @# 5. fallback without MESSAGE: Ollama health check and commitmate
+
 # commit runs the installed fleet-base recipe in this repository.
-commit:
+commit: _commit-gate-plan
     @fleet recipe --name commit
 
+# Gate steps for this command; printed by just -n, silent in a real run.
+[private]
+_push-gate-plan:
+    @# 1. refuse unless branch == main
+    @# 2. refuse when tracked files are dirty
+    @# 3. repo lock: flock on the git common dir fleet.lock
+    @# 4. fleet_base.commit_trailers --repo . --range origin/main..HEAD
+    @# 5. pre-push gate: fleet-test (or config/push-gate override)
+    @# 6. git push origin main
+
 # push runs the installed fleet-base recipe in this repository.
-push:
+push: _push-gate-plan
     @fleet recipe --name push
 
+# Gate steps for this command; printed by just -n, silent in a real run.
+[private]
+_clean-gate-plan:
+    @# 1. clean-cache mode=false (true only lists caches)
+    @# 2. find cache dirs, pruning .venv, .git and .fleet
+    @# 3. remove the listed cache directories
+
 # clean runs the installed fleet-base recipe in this repository.
-clean:
+clean: _clean-gate-plan
     @fleet recipe --name clean
 
 # clean-cache runs the installed fleet-base recipe in this repository.
