@@ -29,7 +29,7 @@ from .routes_hardness import (
     hardness_report_or_404,
     hardness_summary,
 )
-from .ui import DASHBOARD_HTML, HARDNESS_HTML
+from .ui_templates import DASHBOARD_HTML, HARDNESS_HTML
 
 # Compatibility alias used by older tests/imports.
 _hardness_report_or_404 = hardness_report_or_404

@@ -8,7 +8,7 @@ from fastapi.responses import HTMLResponse
 from .routes_arxiv import router as arxiv_router
 from .routes_formulas import router as formulas_router
 from .routes_hardness import router as hardness_router
-from .ui import DASHBOARD_HTML
+from .ui_templates import DASHBOARD_HTML
 
 
 def create_app() -> FastAPI:

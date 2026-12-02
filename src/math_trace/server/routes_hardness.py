@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse
 
 from math_trace.hardness_reports import HardnessReport, load_hardness, resolve_probe_root
 
-from .ui import HARDNESS_HTML
+from .ui_templates import HARDNESS_HTML
 
 router = APIRouter()
 

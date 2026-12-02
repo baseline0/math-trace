@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>math-trace: Formula Extractor</title>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+${stylesheet}    </style>
+</head>
+<body>
+    <header>
+        <h1>📄 Math-Trace Formula Extractor</h1>
+        <div class="input-group">
+            <input
+                type="text"
+                id="arxiv-url"
+                placeholder="https://arxiv.org/abs/2609.21904"
+            />
+            <button id="fetch-btn" onclick="fetchPaper()">🔽 Fetch Paper</button>
+        </div>
+        <div id="message"></div>
+    </header>
+
+    <div class="status-bar">
+        <span id="status">Ready to extract | Paper: <strong id="paper-name">None loaded</strong></span>
+    </div>
+
+    <div class="container">
+        <div class="left-panel">
+            <div class="panel-header">📋 Formula JSON</div>
+            <pre id="json-display">{
+  "formulas": []
+}</pre>
+        </div>
+
+        <div class="right-panel">
+            <div class="panel-header">👁️ Preview</div>
+            <div id="preview-container">
+                <div class="loading">
+                    No formulas loaded yet.<br>
+                    Paste an arXiv URL above to start.
+                </div>
+            </div>
+
+            <div class="formula-nav" id="nav-container" style="display: none;">
+                <button onclick="prevFormula()">← Prev</button>
+                <div class="formula-counter">
+                    <span id="formula-index">0</span> / <span id="formula-total">0</span>
+                </div>
+                <button onclick="nextFormula()">Next →</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+${script}    </script>
+</body>
+</html>

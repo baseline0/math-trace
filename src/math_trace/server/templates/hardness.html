@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>math-trace: Lean hardness probe</title>
+    <style>
+${stylesheet}    </style>
+</head>
+<body>
+    <header>
+        <h1>Lean hardness probe dashboard</h1>
+        <p>Read-only validation view over <code>reports/summary.json</code> and <code>reports/attempts/*.jsonl</code>.</p>
+    </header>
+    <main>
+        <div id="status" class="muted">Loading…</div>
+        <div class="cards" id="cards"></div>
+        <h2>Cases</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Case</th>
+                    <th>Stubs</th>
+                    <th>Telemetry</th>
+                    <th>Max backtracks</th>
+                    <th>Mean steps</th>
+                    <th>Frictions</th>
+                </tr>
+            </thead>
+            <tbody id="cases"></tbody>
+        </table>
+        <h2>Attempts</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Case</th>
+                    <th>Target</th>
+                    <th>Status</th>
+                    <th>Friction</th>
+                    <th>Steps</th>
+                    <th>Backtracks</th>
+                    <th>Error</th>
+                </tr>
+            </thead>
+            <tbody id="attempts"></tbody>
+        </table>
+    </main>
+    <script>
+${script}    </script>
+</body>
+</html>
