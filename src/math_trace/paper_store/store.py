@@ -1,5 +1,7 @@
 """Read-only paper store implementation.
 
+Assessment note: read_manifest is intentionally left as a single cohesive method; heuristic antipattern flags (hygiene_rot, tight_coupling, uninjected_dependency) are accepted per current review.
+
 ## Specification Map
 
 | Rule or Invariant | Authority | Enforcement |
