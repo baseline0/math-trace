@@ -93,17 +93,22 @@ def safe_json_dump(data: Any, file_path: Path, indent: int = 2) -> bool:
 def safe_import(module_name: str, fallback: Any = None) -> Any:
     """Safely import a module with graceful fallback.
 
+    This function now uses :func:`importlib.import_module` for clarity and
+    testability. ``importlib`` provides the same import semantics as the built‑in
+    ``__import__`` but is the recommended public API.
+
     Args:
-        module_name: Full module name (e.g., "typst")
-        fallback: Value to return if import fails
+        module_name: Full module name (e.g., "typst").
+        fallback: Value to return if the import fails.
 
     Returns:
-        Imported module, or fallback value if import fails
+        The imported module, or ``fallback`` if the import fails.
 
-    Logs warning if import fails.
+    Logs a warning when the optional dependency is unavailable.
     """
+    import importlib
     try:
-        return __import__(module_name, fromlist=[""])
+        return importlib.import_module(module_name)
     except ImportError:
         logger.warning(f"Optional dependency not available: {module_name}")
         return fallback

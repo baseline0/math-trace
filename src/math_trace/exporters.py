@@ -62,23 +62,29 @@ class Converter(ABC):
 
 
 class LatexExporter:
-    """Base class for LaTeX-based exports.
+    """Base class for LaTeX‑based exports.
 
-    Generates LaTeX from formulas, agnostic to the formula source.
-    Works with any Formula representation that provides to_dict().
+    Generates LaTeX from formulas, agnostic to the formula source. Works with any
+    :class:`~math_trace.formula.Formula` representation that provides ``to_dict()``.
     """
 
     def export(self, formulas: dict[str, Formula]) -> str:
         """Export formulas to LaTeX.
 
         Args:
-            formulas: Dict mapping formula names to Formula objects
+            formulas: Mapping of formula names to :class:`Formula` objects.
 
         Returns:
-            LaTeX document content
+            A string containing the LaTeX document.
         """
-        lines = []
+        # Detect duplicate names early – silently overwriting would lose data.
+        seen: set[str] = set()
+        lines: list[str] = []
         for name, formula in formulas.items():
+            if name in seen:
+                from .exceptions import DuplicateFormulaNameError
+                raise DuplicateFormulaNameError(f"Duplicate formula name: {name}")
+            seen.add(name)
             lines.append(f"% {name}")
             lines.append(f"${formula.latex}$")
             lines.append("")
