@@ -203,6 +203,17 @@ def run_step(argv: tuple[str, ...], cwd: Path) -> StepResult:
     return StepResult(argv=argv, returncode=done.returncode, seconds=round(time.monotonic() - started, 1))
 
 
+def _run_contract_tests(repo: Path, contract_tests: tuple[str, ...]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["uv", "run", "pytest", "-q", "-p", "no:cacheprovider", *contract_tests],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=False,
+        env=_clean_env(),
+    )
+
+
 def check(name: str, repo: Path, references: dict[str, Reference], *, use_expected: bool = True) -> Report:
     """Run the full reviewer path for one registered reference. `use_expected=False` skips the recorded-hash comparison."""
     reference = references[name]
@@ -226,14 +237,7 @@ def check(name: str, repo: Path, references: dict[str, Reference], *, use_expect
         report.steps += [run_step(argv, base) for argv in reference.build]
         report.outputs_run_2 = hash_files(base, reference.outputs)
         report.deterministic = bool(report.outputs_run_1) and report.outputs_run_1 == report.outputs_run_2
-        tests = subprocess.run(
-            ["uv", "run", "pytest", "-q", "-p", "no:cacheprovider", *reference.contract_tests],
-            cwd=repo,
-            capture_output=True,
-            text=True,
-            check=False,
-            env=_clean_env(),
-        )
+        tests = _run_contract_tests(repo, reference.contract_tests)
         report.tests_returncode = tests.returncode
     report.failures = verdict(report)
     return report
