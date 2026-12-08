@@ -197,9 +197,9 @@ def provenance(repo: Path) -> tuple[str, str | None, bool]:
     return revision, tag, dirty
 
 
-def run_step(argv: tuple[str, ...], cwd: Path) -> StepResult:
+def run_step(argv: tuple[str, ...], cwd: Path, *, runner=subprocess.run) -> StepResult:
     started = time.monotonic()
-    done = subprocess.run(list(argv), cwd=cwd, capture_output=True, text=True, check=False, env=_clean_env())
+    done = runner(list(argv), cwd=cwd, capture_output=True, text=True, check=False, env=_clean_env())
     return StepResult(argv=argv, returncode=done.returncode, seconds=round(time.monotonic() - started, 1))
 
 
