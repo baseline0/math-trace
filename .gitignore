@@ -115,3 +115,4 @@ coverage.xml
 
 # Pinned fleet-base snapshot for container builds (generated per build; ADR-021, canonical in fleet-coordination docs/adr/ADR-021-SIBLING-PATH-SOURCES.md)
 .sibling/
+.coverage
