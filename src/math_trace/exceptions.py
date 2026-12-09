@@ -24,10 +24,8 @@ class ConversionError(MathTraceError):
 
 
 class DuplicateFormulaNameError(MathTraceError):
-    """Raised when two formulas share the same ``name`` in an export operation.
-    """
+    """Raised when two formulas share the same ``name`` in an export operation."""
 
 
 class CacheError(MathTraceError):
-    """Raised for filesystem‑related cache errors.
-    """
+    """Raised for filesystem‑related cache errors."""

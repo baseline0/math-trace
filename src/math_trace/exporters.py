@@ -77,12 +77,13 @@ class LatexExporter:
         Returns:
             A string containing the LaTeX document.
         """
-        # Detect duplicate names early – silently overwriting would lose data.
+        # Detect duplicate names early - silently overwriting would lose data.
         seen: set[str] = set()
         lines: list[str] = []
         for name, formula in formulas.items():
             if name in seen:
                 from .exceptions import DuplicateFormulaNameError
+
                 raise DuplicateFormulaNameError(f"Duplicate formula name: {name}")
             seen.add(name)
             lines.append(f"% {name}")

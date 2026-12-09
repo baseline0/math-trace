@@ -10,11 +10,8 @@ These focus on edge‑cases that historically caused issues:
 from __future__ import annotations
 
 import sympy as sp
-import pytest
 
 from math_trace.generators.sympy_typst import SymPyToTypst
-from math_trace.exporters import LatexExporter
-
 from math_trace.utils import safe_import
 
 
@@ -36,15 +33,15 @@ def test_binom_macro_conversion() -> None:
     assert "binom(n, k)" in typst
 
 
-
-
 def test_safe_import_uses_importlib(monkeypatch) -> None:
     # Ensure safe_import returns the imported module.
     mod = safe_import("json")
     assert mod.__name__ == "json"
+
     # Simulate missing module by patching importlib.import_module.
     def raise_import_error(name: str):
         raise ImportError("module not found")
+
     monkeypatch.setattr("importlib.import_module", raise_import_error)
     fallback = object()
     result = safe_import("nonexistent_module", fallback=fallback)

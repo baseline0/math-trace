@@ -60,18 +60,16 @@ class SymPyToTypst:
 
     @staticmethod
     def _upright_or_operator(match: re.Match[str]) -> str:
-        """Callback used by :func:`re.sub` to replace ``\operatorname`` or ``\mathrm``.
-        """
+        r"""Callback used by :func:`re.sub` to replace ``\operatorname`` or ``\mathrm``."""
         return upright_or_operator(match)
 
     def _unwrap_function_arguments(self, typst: str, names: list[str]) -> str:
-        """Remove superfluous parentheses around function arguments for *names*.
-        """
+        """Remove superfluous parentheses around function arguments for *names*."""
         return unwrap_function_arguments(typst, names)
 
     @staticmethod
     def _differential_fraction(match: re.Match[str]) -> str:
-        """Convert differential fractions (e.g., ``\frac{\partial x}{\partial y}``)."""
+        """Convert differential fractions (e.g., ``\frac{\\partial x}{\\partial y}``)."""
         return differential_fraction(match)
 
     def _replace_binom(self, latex: str) -> str:

@@ -107,6 +107,7 @@ def safe_import(module_name: str, fallback: Any = None) -> Any:
     Logs a warning when the optional dependency is unavailable.
     """
     import importlib
+
     try:
         return importlib.import_module(module_name)
     except ImportError:
