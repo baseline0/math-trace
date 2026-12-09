@@ -11,6 +11,10 @@ Its flagship reference, `sidorenko-turan`, reproduces one result: a Turán-densi
 
 **Status: pre-release.** The version is 0.1.0. v1.0.0 is not tagged, and the external reproducibility review has not started.
 
+## Community registry
+
+See docs/community-registry.md for available references.
+
 ## Quickstart
 
 You need `git`, [`uv`](https://docs.astral.sh/uv/), and [`just`](https://just.systems). `uv` fetches Python 3.13 from `.python-version` and installs the locked dependencies.
