@@ -18,6 +18,10 @@ Status: pre-release (`0.1.0`). This roadmap tracks near-term engineering work; i
   - Fixed formula API behavior: `get_formulas` now re-raises `HTTPException` before broad exception mapping, preserving intended 404 responses.
   - Hardened `PaperDownloader.download` with explicit `http/https` scheme validation and a 30s `urlopen` timeout; preserved public API and cache behavior.
 
+## Done (2026-12)
+
+- **Community onboarding**: added `scripts/init_reference.py` scaffolder (`just init-reference --name <name>`), `docs/community-registry.md`, and `docs/guidance`-style contribution path. Lowered barrier to adding references.
+
 ## Next
 
 - **Task 6 (deferred, do when UI work is planned)**: split `src/math_trace/server/ui.py` into template/static-oriented modules; keep route behavior and HTML contracts stable.
