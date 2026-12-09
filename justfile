@@ -76,6 +76,10 @@ lean-gauntlet: lean-audit
 reference-check reference="sidorenko-turan":
     uv run python -m math_trace.reference_check --reference {{reference}} --repo {{justfile_directory()}} --report {{justfile_directory()}}/examples/{{reference}}/generated/reference-report.json --record-expected false
 
+[group("scaffold")]
+init-reference name out="examples":
+    uv run python scripts/init_reference.py --name {{name}} --out {{out}}
+
 [group("build")]
 model:
     @echo "📐 Exporting formulas from Python model..."
