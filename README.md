@@ -20,6 +20,7 @@ git clone https://github.com/baseline0/math-trace.git
 cd math-trace
 uv sync --frozen        # Python 3.13 and the dependencies pinned in uv.lock
 just reference-check    # rebuilds sidorenko-turan twice, then runs its contract tests
+just init-reference --name my-ref   # scaffold a new reference from sidorenko-turan
 echo $?                 # 0 = pass, 1 = fail
 ```
 
