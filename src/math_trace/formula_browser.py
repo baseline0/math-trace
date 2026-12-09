@@ -133,11 +133,9 @@ def local_models(pattern: str = "*/src/model.py", root: str = ".") -> list[dict]
             continue
 
         # Try to extract formula names via regex (safe, doesn't execute)
+        # Handle both single and double quotes
         formula_names = re.findall(r"'(\w+)':\s*Formula\(", content)
-
-        if not formula_names:
-            # Try alternate format
-            formula_names = re.findall(r'"(\w+)":\s*Formula\(', content)
+        formula_names += re.findall(r'"(\w+)":\s*Formula\(', content)
 
         # Limit formulas per file
         MAX_FORMULAS_PER_FILE = 500
