@@ -14,10 +14,10 @@ import pytest
 import typer
 
 from math_trace.formula_browser import (
-    arxiv_papers,
-    local_models,
     arxiv_equations,
+    arxiv_papers,
     local_model_formulas,
+    local_models,
 )
 
 
