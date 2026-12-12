@@ -1,0 +1,33 @@
+# Full daily test suite. Not a PR gate.
+name: Full Tests (Daily)
+on:
+  schedule:
+    - cron: "55 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: full-test-daily
+  cancel-in-progress: false
+jobs:
+  test-full:
+    name: Full Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Configure git for private dependencies
+        run: git config --global url."https://x-access-token:${{ secrets.FLEET_READ_TOKEN }}@github.com/baseline0/".insteadOf "https://github.com/baseline0/"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.3.3
+        with:
+          version: "latest"
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: uv lock --check && uv sync --dev
+      - name: Run full test suite
+        run: uv run pytest tests/ -q
