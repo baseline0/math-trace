@@ -284,7 +284,9 @@ FORMULAS = {{'huge': MockFormula()}}
 
             result = local_model_formulas(path=str(model_path))
 
-            assert result["formulas"] == [] or (len(result["formulas"]) == 1 and "Error" in result["formulas"][0]["latex"])
+            assert result["formulas"] == [] or (
+                len(result["formulas"]) == 1 and "Error" in result["formulas"][0]["latex"]
+            )
 
     def test_handles_import_errors_gracefully(self) -> None:
         """Handles syntax/import errors in model file gracefully."""

@@ -79,7 +79,7 @@ class SymPyToTypst:
         """
         return self._replace_macro(latex, "binom", "binom({0}, {1})")
 
-    def convert(self, expr: sp.Expr) -> str:
+    def convert(self, expr: sp.Basic) -> str:
         """
         Convert SymPy expression to Typst notation.
 
