@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.13"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -667,6 +667,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "autopoiesis", marker = "extra == 'kernel'", git = "ssh://git@github.com/baseline0/autopoiesis.git?rev=c770ddfed8fc40a92199762005e3fb6a1c2e93c6" },
     { name = "click", specifier = ">=8.0" },
     { name = "prompt-toolkit", specifier = ">=3.0.0" },
     { name = "pydantic", specifier = ">=2.13.5" },
@@ -675,6 +676,7 @@ requires-dist = [
     { name = "rich", specifier = ">=13.0.0" },
     { name = "typer", specifier = ">=0.9.0" },
 ]
+provides-extras = ["kernel"]
 
 [package.metadata.requires-dev]
 dev = [
