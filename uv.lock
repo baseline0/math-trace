@@ -667,7 +667,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "autopoiesis", marker = "extra == 'kernel'", git = "ssh://git@github.com/baseline0/autopoiesis.git?rev=c770ddfed8fc40a92199762005e3fb6a1c2e93c6" },
+    { name = "autopoiesis", marker = "extra == 'kernel'", editable = "../autopoiesis" },
     { name = "click", specifier = ">=8.0" },
     { name = "prompt-toolkit", specifier = ">=3.0.0" },
     { name = "pydantic", specifier = ">=2.13.5" },
