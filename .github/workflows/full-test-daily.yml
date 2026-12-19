@@ -17,8 +17,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Checkout fleet-base
+        # fleet-base is private and does not allow its actions to be used from other repositories,
+        # so it cannot be referenced with `uses: baseline0/fleet-base/...`. Check it out with a token
+        # and run its action from the local path instead.
+        uses: actions/checkout@v7
+        with:
+          repository: baseline0/fleet-base
+          path: fleet-base
+          token: ${{ secrets.FLEET_READ_TOKEN }}
       - name: Checkout pinned siblings
-        uses: baseline0/fleet-base/.github/actions/checkout-siblings@main
+        uses: ./fleet-base/.github/actions/checkout-siblings
         with:
           token: ${{ secrets.FLEET_READ_TOKEN }}
       - name: Configure git for private dependencies
