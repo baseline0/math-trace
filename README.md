@@ -111,42 +111,11 @@ The sections below cover the architecture, the membrane-dynamics example, and th
 
 Formula-to-code traceability for researchers who want reproducible mathematics. SymPy → Typst → PDF, with Lean formalization as a path for theorem-style references. Palomar registry integration is deferred.
 
-### Quick Install & Try
-
-```bash
-# Install from a clone (math-trace is not on PyPI yet: no release tag or GitHub release exists)
-git clone https://github.com/baseline0/math-trace.git
-cd math-trace
-uv sync --frozen
-
-# Build the example paper (needs Typst on PATH)
-just paper
-just view-paper
-```
-
-**What you get**: A publication-ready PDF with equations, theorems, and simulation figures—all traced back to `model.py`.
-
 ### What math-trace Guarantees
 
-Every formula in your paper is:
-- **Traced to source code** — Equations in your SymPy model automatically appear in the paper
-- **Marked with source location** — Every equation tagged with filename:line for easy reference
-- **Tested** — Core conversion pipeline validated (see `tests/unit/test_guarantees.py`)
-- **Reproducible** — Same equation produces same LaTeX output every time
-- **Publication-ready** — `just paper` generates a Typst PDF
+Every formula in your paper is **traced to source code** (SymPy model → paper, tagged with filename:line), **tested** (`tests/unit/test_guarantees.py`), **reproducible** (same equation, same output), and **publication-ready** (`just paper` needs Typst on PATH; `just view-paper` opens the PDF).
 
-⚠️ **What this does NOT mean**: math-trace verifies your equations are **transcribed correctly from code**. It does NOT verify scientific validity, empirical adequacy, or physical realism—that's peer review's job.
-
-### What math-trace Does NOT Verify
-
-math-trace is **NOT** responsible for:
-- **Scientific validity** — Whether your theory is correct (peer review's job)
-- **Empirical adequacy** — Whether equations match real-world data
-- **Domain expertise** — Whether you understand your model's assumptions
-- **Numerical stability** — Behavior of external libraries (SymPy, NumPy)
-- **Parameter estimation** — Fitting constants to measurements
-
-**Bottom line**: A ✅ "verified" badge means "equation transcribed correctly," NOT "equation is scientifically sound."
+⚠️ **What this does NOT mean**: a ✅ "verified" badge means "equation transcribed correctly" — not scientific validity, empirical adequacy, numerical stability of external libraries, or parameter estimation. Those remain peer review's and your job.
 
 ### What Is math-trace?
 
@@ -246,79 +215,16 @@ Palomar Registry (optional: publish formalization)
 
 ### Getting Started (5 Minutes)
 
-#### For Users: Just Use It
-
-See [Getting Started Guide](docs/guides/getting-started-external.md) for:
-- Installation (1 minute)
-- Running the example (2 minutes)
-- Adapting to your domain (2 minutes)
-
-#### For Contributors: Fork a Template
-
-Want to start your own paper? Pick a template and customize it:
-
-- **[simple-physics](templates/simple-physics/)** — Harmonic oscillator (classical mechanics)
-- **[biochemistry](templates/biochemistry/)** — Enzyme kinetics (Michaelis-Menten)
-- See [TEMPLATE-USAGE.md](templates/TEMPLATE-USAGE.md) for full guide
-
-Each template includes a complete working example you can fork:
-
-```bash
-cp -r templates/simple-physics ../my-physics-paper
-cd ../my-physics-paper
-# Edit model.py, simulate.py, main.typ with your research
-python build_paper.py
-```
-
-See [templates/TEMPLATE-USAGE.md](templates/TEMPLATE-USAGE.md) for:
-- Step-by-step adaptation guide
-- Multi-domain examples (optics, pharmacokinetics, gene regulation)
-- Publishing workflows (GitHub, arXiv, journals)
-
-#### For Contributors: Add Your Domain
-
-See [Contributing Guide](CONTRIBUTING.md) to:
-- Fork and clone
-- Create your domain example
-- Submit a PR
+- **Users**: see the [Getting Started Guide](docs/guides/getting-started-external.md) — install, run the example, adapt to your domain.
+- **Contributors — fork a template**: **[simple-physics](templates/simple-physics/)** (harmonic oscillator) or **[biochemistry](templates/biochemistry/)** (Michaelis-Menten kinetics); copy one, then edit `model.py`, `simulate.py`, and `main.typ` with your research. See [templates/TEMPLATE-USAGE.md](templates/TEMPLATE-USAGE.md) for the adaptation guide, multi-domain examples, and publishing workflows.
+- **Contributors — add your domain**: see the [Contributing Guide](CONTRIBUTING.md).
 
 #### Full Workflow
 
-**1. Clone the example**
-
-```bash
-git clone https://github.com/baseline0/math-trace.git
-cd math-trace/examples/membrane-dynamics
-```
-
-**2. Edit `model.py`** with your formulas
-
-```python
-import sympy as sp
-
-# Your symbols
-k, n = sp.symbols("k n", positive=True)
-
-# Your formula (source of truth)
-your_formula = k * sp.binomial(n, 2)
-```
-
-**3. Update `main.typ`** to use your formulas
-
-**4. Adapt `simulate.py`** to compute your results
-
-**5. Build and view**
-
-```bash
-just paper     # Generates main.pdf
-```
-
-**Optional: Formalize with Lean**
-
-```bash
-# Edit lean/Challenge.lean with your theorem
-# (See examples/membrane-dynamics/lean/ for structure)
-```
+1. Clone the repo and enter `examples/membrane-dynamics/`.
+2. Edit `model.py` with your formulas (SymPy is the source of truth), e.g. `your_formula = k * sp.binomial(n, 2)`.
+3. Update `main.typ` to use your formulas and adapt `simulate.py` to compute your results.
+4. `just paper` to build `main.pdf`; optionally formalize in `lean/Challenge.lean` (see `examples/membrane-dynamics/lean/` for structure).
 
 No recipe compiles the Lean files yet. `just lean-health` only checks an existing Lean/Mathlib install (read-only).
 
