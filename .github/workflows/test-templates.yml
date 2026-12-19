@@ -37,8 +37,8 @@ jobs:
         run: |
           cd templates/${{ matrix.template }}
           uv run python src/model.py
-          # Check that JSON file was generated
-          [ -f *_equations.json ] || exit 1
+          # Check that JSON file was generated (model.py writes equations.json)
+          [ -f equations.json ] || exit 1
 
       - name: Test ${{ matrix.template }} - simulate.py
         run: |
