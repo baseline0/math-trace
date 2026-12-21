@@ -1,3 +1,7 @@
+<!-- agentic-id: MT_MATH_TRACE_PHASE_4C -->
+<!-- doc-class: archive -->
+<!-- lifecycle: all -->
+<!-- authority: superseded -->
 # math-trace: Phase 4c
 
 5 production templates complete (26 equations, 1,700 LOC). Ready for reference-contract work.

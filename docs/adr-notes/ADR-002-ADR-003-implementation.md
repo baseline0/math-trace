@@ -1,3 +1,7 @@
+<!-- agentic-id: MT_ADR_302_AND_ADR_303_IMPLEMENTATION_NOTES -->
+<!-- doc-class: advisory -->
+<!-- lifecycle: all -->
+<!-- authority: canonical -->
 # ADR-302 and ADR-303: Implementation Notes
 
 Detail removed from docs/adr/ADR-302-python-first-formulas.md and docs/adr/ADR-303-code-linked-traceability.md.

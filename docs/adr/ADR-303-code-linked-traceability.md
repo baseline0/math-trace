@@ -1,3 +1,7 @@
+<!-- agentic-id: MT_ADR_303_CODE_LINKED_TRACEABILITY_BETWEEN_PAPER_CODE_AND_FORMAL_PROOFS -->
+<!-- doc-class: advisory -->
+<!-- lifecycle: all -->
+<!-- authority: canonical -->
 # ADR-303: Code-Linked Traceability Between Paper, Code, and Formal Proofs
 
 ## Status

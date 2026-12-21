@@ -1,3 +1,7 @@
+<!-- agentic-id: MT_PRE_COMMIT_HOOKS_GUIDE -->
+<!-- doc-class: informational -->
+<!-- lifecycle: all -->
+<!-- authority: canonical -->
 # Pre-commit Hooks Guide
 
 This document explains the pre-commit hook configuration and best practices for math-trace developers.

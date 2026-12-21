@@ -1,3 +1,7 @@
+<!-- agentic-id: MT_DOCUMENTATION -->
+<!-- doc-class: informational -->
+<!-- lifecycle: all -->
+<!-- authority: canonical -->
 # Documentation
 
 This directory contains all documentation for math-trace, organized by purpose.

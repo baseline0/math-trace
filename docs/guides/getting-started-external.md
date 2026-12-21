@@ -1,3 +1,7 @@
+<!-- agentic-id: MT_GETTING_STARTED_WITH_MATH_TRACE -->
+<!-- doc-class: informational -->
+<!-- lifecycle: all -->
+<!-- authority: canonical -->
 # Getting Started with math-trace
 
 This guide is for researchers and mathematicians who want to **use math-trace** to write papers with formula-to-code traceability.

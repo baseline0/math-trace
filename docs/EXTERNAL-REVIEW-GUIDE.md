@@ -1,3 +1,7 @@
+<!-- agentic-id: MT_EXTERNAL_REVIEW_GUIDE_THE_SIDORENKO_FLAGSHIP_GATE -->
+<!-- doc-class: informational -->
+<!-- lifecycle: review -->
+<!-- authority: canonical -->
 # External Review Guide: the Sidorenko Flagship Gate
 
 **What we are asking you to do**

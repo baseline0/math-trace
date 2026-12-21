@@ -1,3 +1,7 @@
+<!-- agentic-id: MT_EQUATION_TRACEABILITY_SEMANTIC_MINIMUM_STANDARD -->
+<!-- doc-class: advisory -->
+<!-- lifecycle: all -->
+<!-- authority: canonical -->
 # Equation Traceability: Semantic Minimum Standard
 
 **Date**: 2026-09-30

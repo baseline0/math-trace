@@ -1,3 +1,7 @@
+<!-- agentic-id: MT_OBSERVED_REFERENCE_CHECK_EVIDENCE_2026_11_28 -->
+<!-- doc-class: informational -->
+<!-- lifecycle: verify -->
+<!-- authority: canonical -->
 # Observed reference-check evidence (2026-11-28)
 
 This note records what `just reference-check` **actually did** in a clean checkout. It is a dated observation, not a

@@ -1,3 +1,7 @@
+<!-- agentic-id: MT_MATH_TRACE_PARTNERSHIP_CONTRACT_TEMPLATE -->
+<!-- doc-class: informational -->
+<!-- lifecycle: all -->
+<!-- authority: canonical -->
 # math-trace: Partnership Contract Template
 
 **Target Audience**: Academic researchers, AI companies, institutions auditing mathematical claims

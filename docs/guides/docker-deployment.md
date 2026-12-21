@@ -1,3 +1,7 @@
+<!-- agentic-id: MT_DOCKER_DEPLOYMENT_GUIDE -->
+<!-- doc-class: informational -->
+<!-- lifecycle: all -->
+<!-- authority: canonical -->
 # Docker Deployment Guide
 
 Run math-trace with Docker Compose for a complete, reproducible environment.

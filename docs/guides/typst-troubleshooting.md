@@ -1,3 +1,7 @@
+<!-- agentic-id: MT_TYPST_SYNTAX_GOTCHAS_AND_BEST_PRACTICES -->
+<!-- doc-class: informational -->
+<!-- lifecycle: all -->
+<!-- authority: canonical -->
 # Typst Syntax Gotchas and Best Practices
 
 When writing `.typ` files for math-trace, watch out for these common Typst syntax issues.

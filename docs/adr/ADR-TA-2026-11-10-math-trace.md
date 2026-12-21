@@ -1,3 +1,7 @@
+<!-- agentic-id: MT_TEST_AUDIT_MATH_TRACE_L2_CAPABILITY_2026_11_10 -->
+<!-- doc-class: advisory -->
+<!-- lifecycle: verify -->
+<!-- authority: canonical -->
 # TEST AUDIT: math-trace | L2_CAPABILITY | 2026-11-10
 
 ## TA-2.1: Structural Conformance

@@ -1,3 +1,7 @@
+<!-- agentic-id: MT_PHASE_4C_BASELINE_RECONCILIATION_REPORT -->
+<!-- doc-class: archive -->
+<!-- lifecycle: all -->
+<!-- authority: superseded -->
 # PHASE 4C BASELINE RECONCILIATION REPORT
 
 **Date**: 2026-10-06

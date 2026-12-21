@@ -1,3 +1,7 @@
+<!-- agentic-id: MT_ARXIV_PAPER_EXTRACTION_WORKFLOW -->
+<!-- doc-class: informational -->
+<!-- lifecycle: all -->
+<!-- authority: canonical -->
 # arXiv Paper Extraction Workflow
 
 Extract equations from any arXiv paper and convert them to SymPy for interactive presentations.

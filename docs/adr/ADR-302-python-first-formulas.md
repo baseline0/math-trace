@@ -1,3 +1,7 @@
+<!-- agentic-id: MT_ADR_302_PYTHON_SYMPY_AS_SOURCE_OF_TRUTH_FOR_MATHEMATICAL_FORMULAS -->
+<!-- doc-class: advisory -->
+<!-- lifecycle: all -->
+<!-- authority: canonical -->
 # ADR-302: Python (SymPy) as Source of Truth for Mathematical Formulas
 
 ## Status

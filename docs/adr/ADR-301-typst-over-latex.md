@@ -1,3 +1,7 @@
+<!-- agentic-id: MT_ADR_301_CHOOSE_TYPST_OVER_LATEX_FOR_PAPER_FORMATTING -->
+<!-- doc-class: advisory -->
+<!-- lifecycle: all -->
+<!-- authority: canonical -->
 # ADR-301: Choose Typst Over LaTeX for Paper Formatting
 
 ## Status

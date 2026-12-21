@@ -1,3 +1,7 @@
+<!-- agentic-id: MT_LANE_3_EXTERNAL_REVIEW_MATH_TRACE_V1_0_0_ARCHITECTURE_HARDENING_VERIFICATION -->
+<!-- doc-class: informational -->
+<!-- lifecycle: review -->
+<!-- authority: canonical -->
 # Lane 3 External Review: math-trace v1.0.0 Architecture & Hardening Verification
 
 **Document ID:** `docs/reviews/LANE3_EXTERNAL_REVIEW.md`

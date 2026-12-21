@@ -1,3 +1,7 @@
+<!-- agentic-id: MT_TYPST_LINTING_IN_MATH_TRACE -->
+<!-- doc-class: informational -->
+<!-- lifecycle: all -->
+<!-- authority: canonical -->
 # Typst Linting in math-trace
 
 We use a **three-layer system** to catch Typst syntax errors early and keep `.typ` files working across the codebase.
