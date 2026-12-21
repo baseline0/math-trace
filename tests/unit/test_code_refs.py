@@ -70,3 +70,10 @@ def test_resolve_code_ref_rejects_malformed_and_missing(tmp_path: Path) -> None:
         resolve_code_ref(tmp_path, "model.py")
     with pytest.raises(CodeRefError, match="no such file"):
         resolve_code_ref(tmp_path, "ghost.py:f()")
+
+
+def test_resolve_code_ref_reports_a_file_that_is_not_valid_python(tmp_path: Path) -> None:
+    (tmp_path / "broken.py").write_text("def f(:\n", encoding="utf-8")
+
+    with pytest.raises(CodeRefError, match="is not readable Python"):
+        resolve_code_ref(tmp_path, "broken.py:f()")

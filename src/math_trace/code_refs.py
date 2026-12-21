@@ -61,7 +61,8 @@ def resolve_code_ref(template_dir: Path, code_ref: str) -> int:
     """Line that ``code_ref`` names, read from the file it points at.
 
     The file is looked up beside the template's model (``src/<file>``) and then from the template folder (``<file>``).
-    Raises CodeRefError when the reference is malformed, the file is missing, or the symbol is not defined.
+    Raises CodeRefError when the reference is malformed, the file is missing or unreadable, the file is not valid
+    Python, or the symbol is not defined.
     """
     file_part, sep, symbol = code_ref.partition(":")
     if not sep or not symbol:
@@ -70,4 +71,7 @@ def resolve_code_ref(template_dir: Path, code_ref: str) -> int:
     path = next((candidate for candidate in candidates if candidate.is_file()), None)
     if path is None:
         raise CodeRefError(f"code_ref {code_ref!r}: no such file under {template_dir.name}")
-    return symbol_line(path.read_text(), symbol)
+    try:
+        return symbol_line(path.read_text(), symbol)
+    except (OSError, UnicodeDecodeError, SyntaxError) as error:
+        raise CodeRefError(f"code_ref {code_ref!r}: {file_part} is not readable Python ({error})") from error

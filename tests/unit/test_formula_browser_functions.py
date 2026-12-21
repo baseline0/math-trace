@@ -246,6 +246,21 @@ class TestArxivEquations:
                     arxiv_equations(paper_id="nonexistent")
                 assert exc_info.value.exit_code == 1
 
+    @pytest.mark.parametrize("paper_id", ["../secret", "..", "."])
+    def test_rejects_a_paper_id_that_is_not_one_path_component(self, paper_id: str) -> None:
+        """A paper id never resolves outside the papers cache, even when the target exists."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cache_base = Path(tmpdir) / ".math-trace" / "arxiv-cache" / "papers"
+            cache_base.mkdir(parents=True)
+            secret = cache_base.parent / "secret"
+            secret.mkdir()
+            (secret / "metadata.json").write_text(json.dumps({"title": "secret"}))
+
+            with mock.patch("math_trace.formula_browser.Path.home", return_value=Path(tmpdir)):
+                with pytest.raises(typer.Exit) as exc_info:
+                    arxiv_equations(paper_id=paper_id)
+                assert exc_info.value.exit_code == 1
+
 
 class TestLocalModelFormulas:
     """Test local_model_formulas function for extracting formulas from model.py."""

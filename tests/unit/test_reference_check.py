@@ -59,6 +59,21 @@ def test_each_failed_check_is_named_in_the_report(overrides: dict[str, object], 
     assert report.result == "fail"
 
 
+def test_verdict_names_only_the_missing_file_when_the_build_cannot_run() -> None:
+    """A missing required file stops the check before the build; nothing build-derived is named."""
+    report = _passing_report(
+        missing_required=["src/model.py"],
+        tests_returncode=None,
+        outputs_run_1={},
+        outputs_run_2={},
+        deterministic=False,
+        uv_lock_sha256="lock",
+        expected=_expected(),
+    )
+
+    assert rc.verdict(report) == ["required files missing: src/model.py"]
+
+
 def test_python_version_mismatch_is_reported_with_reason() -> None:
     """When expected Python version differs, verdict names the version delta clearly."""
     expected = rc.ExpectedHashes(
@@ -246,6 +261,25 @@ def test_read_expected_reports_missing_and_unreadable(tmp_path: Path) -> None:
     bad = tmp_path / "bad.json"
     bad.write_text("{not json", encoding="utf-8")
     expected, problem = rc.read_expected(bad, ref)
+    assert expected is None
+    assert problem is not None
+    assert problem.startswith("expected hashes file unreadable: ex/expected-hashes.json (")
+
+
+def test_read_expected_reports_an_unreadable_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    ref = rc.Reference(
+        directory="ex", build=(), required=(), outputs=(), contract_tests=(), expected="expected-hashes.json"
+    )
+    path = tmp_path / "expected-hashes.json"
+    path.write_text("{}", encoding="utf-8")
+
+    def deny_read(self: Path, *args: object, **kwargs: object) -> str:
+        raise PermissionError("denied")
+
+    monkeypatch.setattr(Path, "read_text", deny_read)
+
+    expected, problem = rc.read_expected(path, ref)
+
     assert expected is None
     assert problem is not None
     assert problem.startswith("expected hashes file unreadable: ex/expected-hashes.json (")

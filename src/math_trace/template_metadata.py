@@ -80,7 +80,10 @@ def check_template(template_dir: Path) -> list[Problem]:
     if not model.exists():
         return []
 
-    declares = declares_metadata_function(model)
+    try:
+        declares = declares_metadata_function(model)
+    except (OSError, UnicodeDecodeError, SyntaxError) as error:
+        return [Problem(name, f"{MODEL_FILE} is not readable Python: {error}")]
     if name in EXEMPT_TEMPLATES:
         if declares:
             return [Problem(name, f"now defines {METADATA_FUNCTION}; remove it from EXEMPT_TEMPLATES")]
@@ -92,8 +95,16 @@ def check_template(template_dir: Path) -> list[Problem]:
     if not equations.exists():
         return [Problem(name, f"{EQUATIONS_FILE} is missing; run `python {MODEL_FILE}` in the template")]
 
-    on_disk = json.loads(equations.read_text())
-    generated = load_metadata(model)
+    try:
+        on_disk = json.loads(equations.read_text())
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        return [Problem(name, f"{EQUATIONS_FILE} is not readable JSON: {error}")]
+    if not isinstance(on_disk, dict):
+        return [Problem(name, f"{EQUATIONS_FILE} must be a JSON object, got {type(on_disk).__name__}")]
+    try:
+        generated = load_metadata(model)
+    except Exception as error:
+        return [Problem(name, f"{MODEL_FILE} failed to load: {type(error).__name__}: {error}")]
     problems: list[Problem] = []
     if on_disk != generated:
         problems.append(

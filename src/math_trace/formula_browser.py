@@ -171,6 +171,9 @@ def arxiv_equations(paper_id: str = typer.Option(..., "--paper-id", help="Cached
     Returns: {paper_id, title, equations: [{index, latex, context, sympy_expr, status}, ...]}
     """
     cache_dir = Path.home() / ".math-trace" / "arxiv-cache" / "papers"
+    if not paper_id or Path(paper_id).name != paper_id or paper_id in {".", ".."}:
+        typer.echo(f"Invalid paper id: {paper_id!r}", err=True)
+        raise typer.Exit(1)
     paper_dir = cache_dir / paper_id
 
     if not paper_dir.exists():

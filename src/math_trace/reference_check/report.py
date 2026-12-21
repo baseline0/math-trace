@@ -4,12 +4,12 @@
 
 | Rule or Invariant | Authority | Enforcement |
 |---|---|---|
-| Verdict fails loudly: missing required files, nonzero build step, nonzero contract tests, no outputs, nondeterministic outputs, expected-file problem, expected-hash mismatch are each named | reviewer-path contract | `verdict`; `tests/unit/test_reference_check.py::test_a_report_where_every_check_holds_passes`, `test_each_failed_check_is_named_in_the_report`, `test_a_changed_output_is_named_in_the_reason`, `test_a_changed_uv_lock_hash_is_named_in_the_reason`, `test_expected_problem_is_reported_as_failure` |
+| Verdict fails loudly: missing required files, nonzero build step, nonzero contract tests, no outputs, nondeterministic outputs, expected-file problem, expected-hash mismatch are each named | reviewer-path contract | `verdict`; `tests/unit/test_reference_check.py::test_a_report_where_every_check_holds_passes`, `test_each_failed_check_is_named_in_the_report`, `test_verdict_names_only_the_missing_file_when_the_build_cannot_run`, `test_a_changed_output_is_named_in_the_reason`, `test_a_changed_uv_lock_hash_is_named_in_the_reason`, `test_expected_problem_is_reported_as_failure` |
 | Python version change is named alone (no output-drift noise); uv.lock change is named; both can be reported together | reviewer-path expected-hashes contract | `expected_reasons`; `tests/unit/test_reference_check.py::test_python_version_mismatch_is_reported_with_reason`, `test_a_python_change_is_named_and_not_reported_as_output_drift`, `test_python_and_uv_lock_changes_are_both_reported` |
 | Dirty tree is recorded in provenance/report but is not a verdict failure | reviewer-path contract | `provenance`, `Report.dirty`, `verdict`; `tests/unit/test_reference_check.py::test_dirty_report_does_not_fail_verdict` |
 | Required files are checked relative to reference directory; only absent files are listed | reviewer-path contract | `missing_required`; `tests/unit/test_reference_check.py::test_missing_required_lists_only_the_absent_files` |
 | Output hashes are sha256 over files matching output globs, keyed by posix-relative path, sorted | reviewer-path determinism contract | `hash_files`, `file_sha256`; `tests/unit/test_reference_check.py::test_hashes_are_sorted_and_change_when_content_changes` |
-| Expected-hashes file must exist/read as JSON with python/uv_lock_sha256/outputs; missing/unreadable is reported | reviewer-path expected-hashes contract | `read_expected`, `load_expected`; `tests/unit/test_reference_check.py::test_expected_problem_is_reported_as_failure`, `test_read_expected_reports_missing_and_unreadable` |
+| Expected-hashes file must exist/read as JSON with python/uv_lock_sha256/outputs; missing/unreadable is reported | reviewer-path expected-hashes contract | `read_expected`, `load_expected`; `tests/unit/test_reference_check.py::test_expected_problem_is_reported_as_failure`, `test_read_expected_reports_missing_and_unreadable`, `test_read_expected_reports_an_unreadable_file` |
 | `expected_payload` records python, uv_lock_sha256, and first-run outputs for a passing run | reviewer-path record contract | `expected_payload`; `tests/unit/test_reference_check.py::test_expected_payload_records_first_run_outputs` |
 | Provenance outside git repo is explicitly unknown/clean; git location vars are stripped from child env | reviewer-path provenance contract | `provenance`, `_clean_env`; `tests/unit/test_reference_check.py::test_provenance_outside_a_git_repository_is_explicitly_unknown` |
 """
@@ -90,18 +90,22 @@ def missing_required(reference: Reference, repo: Path) -> list[str]:
 
 
 def verdict(report: Report) -> list[str]:
-    """Why the report fails, one reason per failed check. Empty means it passes."""
+    """Why the report fails, one reason per failed check. Empty means it passes.
+
+    The build-derived checks (contract tests, outputs, determinism) are only named when the build ran:
+    a missing required file stops the check before it, and "contract tests exited None" would be noise.
+    """
     reasons: list[str] = []
     if report.missing_required:
         reasons.append(f"required files missing: {', '.join(report.missing_required)}")
     for step in report.steps:
         if step.returncode != 0:
             reasons.append(f"build step exited {step.returncode}: {' '.join(step.argv)}")
-    if report.tests_returncode != 0:
+    if report.tests_returncode not in (None, 0):
         reasons.append(f"contract tests exited {report.tests_returncode}")
-    if not report.outputs_run_1:
+    if report.tests_returncode is not None and not report.outputs_run_1:
         reasons.append("the build produced no outputs")
-    if not report.deterministic:
+    if report.outputs_run_1 and not report.deterministic:
         reasons.append("two builds from the same checkout produced different outputs")
     if report.expected_problem:
         reasons.append(report.expected_problem)
@@ -118,7 +122,8 @@ def expected_reasons(report: Report, expected: ExpectedHashes) -> list[str]:
             f"python version changed: recorded {expected.python}, running {report.python}; "
             "the expected hashes depend on the Python and library versions, so re-record them on this Python"
         )
-    else:
+    elif report.outputs_run_1:
+        # No outputs means the build did not produce anything to compare; verdict already names that.
         for name in sorted(set(expected.outputs) | set(report.outputs_run_1)):
             if expected.outputs.get(name) != report.outputs_run_1.get(name):
                 reasons.append(f"output differs from the recorded hash: {name}")
@@ -152,7 +157,7 @@ def read_expected(path: Path, reference: Reference) -> tuple[ExpectedHashes | No
         return None, f"expected hashes file missing: {shown}"
     try:
         return load_expected(path), None
-    except (ValueError, KeyError, TypeError, AttributeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         return None, f"expected hashes file unreadable: {shown} ({error})"
 
 

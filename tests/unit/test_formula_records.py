@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from math_trace.formula_records import (
     build_formula_record,
     build_records_from_tex,
@@ -104,6 +106,22 @@ def test_read_records_jsonl_ignores_blank_lines(tmp_path):
     loaded = read_records_jsonl(path)
     assert len(loaded) == 1
     assert loaded[0].record_id == "sha256:abc"
+
+
+def test_read_records_jsonl_names_the_file_and_line_of_a_bad_line(tmp_path):
+    path = tmp_path / "records.jsonl"
+    path.write_text('{"record_id": "ok", "latex": "x=y"}\n{not json\n', encoding="utf-8")
+
+    with pytest.raises(ValueError, match=r"records\.jsonl:2: line is not JSON"):
+        read_records_jsonl(path)
+
+
+def test_read_records_jsonl_rejects_a_json_line_that_is_not_a_record(tmp_path):
+    path = tmp_path / "records.jsonl"
+    path.write_text('["not", "an", "object"]\n', encoding="utf-8")
+
+    with pytest.raises(ValueError, match=r"records\.jsonl:1: line must be a JSON object, got list"):
+        read_records_jsonl(path)
 
 
 def test_formula_records_package_exports():

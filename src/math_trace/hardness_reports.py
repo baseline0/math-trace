@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import math
 import os
 from collections import defaultdict
 from collections.abc import Mapping
@@ -112,7 +113,8 @@ def _optional_int(value: Any) -> int | None:
 def _optional_float(value: Any) -> float | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    return float(value)
+    number = float(value)
+    return number if math.isfinite(number) else None
 
 
 def _string_tuple(value: Any) -> tuple[str, ...]:
@@ -181,14 +183,14 @@ def _case_from_summary(case_id: str, raw: Mapping[str, Any], attempts: list[Hard
     targets = tuple(sorted(str(item) for item in targets_raw)) if isinstance(targets_raw, list) else ()
     return HardnessCase(
         case_id=case_id,
-        lean_files=int(raw.get("leanFiles") or 0),
-        stubs=int(raw.get("stubs") or 0),
+        lean_files=_optional_int(raw.get("leanFiles")) or 0,
+        stubs=_optional_int(raw.get("stubs")) or 0,
         targets=targets,
-        mean_elapsed_ms=float(raw.get("meanElapsedMs") or 0.0),
-        max_branches=int(raw.get("maxBranches") or 0),
-        max_backtracks=int(raw.get("maxBacktracks") or 0),
-        mean_proof_steps=float(raw.get("meanProofSteps") or 0.0),
-        mean_tactic_hits=float(raw.get("meanTacticHits") or 0.0),
+        mean_elapsed_ms=_optional_float(raw.get("meanElapsedMs")) or 0.0,
+        max_branches=_optional_int(raw.get("maxBranches")) or 0,
+        max_backtracks=_optional_int(raw.get("maxBacktracks")) or 0,
+        mean_proof_steps=_optional_float(raw.get("meanProofSteps")) or 0.0,
+        mean_tactic_hits=_optional_float(raw.get("meanTacticHits")) or 0.0,
         frictions=_count_mapping(raw.get("frictions")),
         attempts=_count_mapping(raw.get("attempts")),
         attempt_frictions=_count_mapping(raw.get("attemptFrictions")),

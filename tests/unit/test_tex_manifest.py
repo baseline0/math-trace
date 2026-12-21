@@ -79,3 +79,22 @@ def test_extracted_entry_escaping_src_is_refused(tmp_path: Path) -> None:
 
     with pytest.raises(TexManifestError, match="escapes src/"):
         load_tex_sources(manifest_path)
+
+
+def test_windows_style_traversal_entry_is_refused(tmp_path: Path) -> None:
+    manifest_path = _stage_bundle(tmp_path, {"extracted": ["..\\outside.tex"]})
+
+    with pytest.raises(TexManifestError, match="escapes src/"):
+        load_tex_sources(manifest_path)
+
+
+def test_symlink_entry_resolving_outside_src_is_refused(tmp_path: Path) -> None:
+    manifest_path = _stage_bundle(tmp_path, {"extracted": ["link.tex"]})
+    outside = tmp_path / "outside.tex"
+    outside.write_text("secret\n", encoding="utf-8")
+    link = manifest_path.parent / "src" / "link.tex"
+    link.unlink()
+    link.symlink_to(outside)
+
+    with pytest.raises(TexManifestError, match="escapes src/"):
+        load_tex_sources(manifest_path)

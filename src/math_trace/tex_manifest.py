@@ -79,12 +79,16 @@ def load_tex_sources(manifest_path: Path) -> list[Path]:
         raise TexManifestError(f"{manifest_path}: 'extracted' must be a list of path strings")
 
     src_root = manifest_path.parent / SRC_DIRNAME
+    resolved_root = src_root.resolve()
     listed: list[Path] = []
     for entry in extracted:
-        relative = PurePosixPath(entry)
+        # Backslashes are separators on Windows, so normalize them before the traversal check.
+        relative = PurePosixPath(entry.replace("\\", "/"))
         if relative.is_absolute() or ".." in relative.parts:
             raise TexManifestError(f"{manifest_path}: extracted entry {entry!r} escapes {SRC_DIRNAME}/")
         path = src_root.joinpath(*relative.parts)
+        if not path.resolve().is_relative_to(resolved_root):
+            raise TexManifestError(f"{manifest_path}: extracted entry {entry!r} escapes {SRC_DIRNAME}/")
         if not path.is_file():
             raise TexManifestError(f"{manifest_path}: listed file is missing: {path}")
         listed.append(path)

@@ -112,3 +112,30 @@ def test_load_hardness_rejects_missing_summary(tmp_path: Path) -> None:
     root.mkdir()
     with pytest.raises(FileNotFoundError):
         load_hardness(root)
+
+
+def test_malformed_summary_values_are_ignored_not_fatal(tmp_path: Path) -> None:
+    root = _make_probe_root(tmp_path)
+    summary_path = root / "reports" / "summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    summary["alpha"].update(
+        {
+            "leanFiles": "many",
+            "stubs": [1],
+            "meanElapsedMs": "fast",
+            "maxBranches": True,
+            "meanProofSteps": float("nan"),
+        }
+    )
+    summary["broken"] = "not a case object"
+    summary_path.write_text(json.dumps(summary), encoding="utf-8")
+
+    report = load_hardness(root)
+
+    assert [case.case_id for case in report.cases] == ["alpha", "beta", "orphan"]
+    alpha = report.cases[0]
+    assert alpha.lean_files == 0
+    assert alpha.stubs == 0
+    assert alpha.mean_elapsed_ms == 0.0
+    assert alpha.max_branches == 0
+    assert alpha.mean_proof_steps == 0.0

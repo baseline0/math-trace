@@ -18,7 +18,7 @@ def export_equation_metadata():
 """
 
 
-def make_template(root: Path, name: str, model: str | None, equations: dict | None) -> Path:
+def make_template(root: Path, name: str, model: str | None, equations: object | None) -> Path:
     template = root / name
     (template / "src").mkdir(parents=True)
     if model is not None:
@@ -120,3 +120,33 @@ def test_check_all_visits_every_template_in_name_order(templates):
     make_template(templates, "alpha", "def other():\n    return {}\n", None)
 
     assert [p.template for p in guard.check_all(templates)] == ["alpha", "beta"]
+
+
+def test_malformed_equations_json_is_reported(templates):
+    template = make_template(templates, "demo", MODEL_WITH_METADATA, {"energy": ENERGY})
+    (template / "equations.json").write_text("{not json", encoding="utf-8")
+
+    messages = [p.message for p in guard.check_template(template)]
+
+    assert messages and messages[0].startswith("equations.json is not readable JSON:")
+
+
+def test_equations_json_that_is_not_an_object_is_reported(templates):
+    template = make_template(templates, "demo", MODEL_WITH_METADATA, [ENERGY])
+
+    assert [p.message for p in guard.check_template(template)] == ["equations.json must be a JSON object, got list"]
+
+
+def test_model_with_a_syntax_error_is_reported(templates):
+    template = make_template(templates, "demo", "def export_equation_metadata(:\n", {})
+
+    messages = [p.message for p in guard.check_template(template)]
+
+    assert messages and messages[0].startswith("src/model.py is not readable Python:")
+
+
+def test_model_whose_export_raises_is_reported(templates):
+    model = "def export_equation_metadata():\n    raise RuntimeError('boom')\n"
+    template = make_template(templates, "demo", model, {})
+
+    assert [p.message for p in guard.check_template(template)] == ["src/model.py failed to load: RuntimeError: boom"]
