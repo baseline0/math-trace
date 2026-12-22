@@ -7,12 +7,14 @@ The full build is not run here (it takes seconds and writes into the example). T
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
 
 from math_trace import reference_check as rc
+from math_trace.reference_check import report as report_module
 
 
 def _passing_report(**overrides: object) -> rc.Report:
@@ -293,6 +295,35 @@ def test_expected_payload_records_first_run_outputs() -> None:
         "uv_lock_sha256": "locksha",
         "outputs": {"b.json": "2", "a.json": "1"},
     }
+
+
+def test_check_threads_the_injected_runner_through_build_and_contract_tests(tmp_path: Path) -> None:
+    base = tmp_path / "ex"
+    base.mkdir()
+    (base / "model.py").write_text("x = 1\n")
+    (base / "out.json").write_text("{}")
+    reference = rc.Reference(
+        directory="ex",
+        build=(("uv", "run", "python", "model.py"),),
+        required=("model.py",),
+        outputs=("*.json",),
+        contract_tests=("tests/test_contract.py",),
+    )
+    calls: list[tuple[list[str], Path]] = []
+
+    def fake_runner(argv, **kwargs):
+        calls.append((list(argv), Path(kwargs["cwd"])))
+        return subprocess.CompletedProcess(argv, 0, stdout="", stderr="")
+
+    report = report_module.check("ref", tmp_path, {"ref": reference}, runner=fake_runner)
+
+    assert report.result == "pass"
+    assert [argv[:3] for argv, _ in calls] == [
+        ["uv", "run", "python"],
+        ["uv", "run", "python"],
+        ["uv", "run", "pytest"],
+    ]
+    assert [cwd for _, cwd in calls] == [base, base, tmp_path]
 
 
 def test_record_expected_true_without_expected_file_is_refused(tmp_path: Path) -> None:

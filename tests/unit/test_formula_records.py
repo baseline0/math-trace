@@ -89,6 +89,24 @@ def test_normalize_empty_and_unparsed():
     assert isinstance(err, str) and err
 
 
+def test_normalize_names_the_parser_failure_instead_of_hiding_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    import sys
+    import types
+
+    stub = types.ModuleType("latex2sympy2")
+
+    def explode(_body: str) -> None:
+        raise RuntimeError("parser exploded")
+
+    stub.latex2sympy = explode  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "latex2sympy2", stub)
+
+    ok, cs, h, s, err = normalize_latex(r"x + y")
+
+    assert (ok, cs, h, s) == (False, None, None, None)
+    assert err == "RuntimeError: parser exploded"
+
+
 def test_read_records_jsonl_ignores_blank_lines(tmp_path):
     from math_trace.formula_records import FormulaRecord, FormulaSource
 

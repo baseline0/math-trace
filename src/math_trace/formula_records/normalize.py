@@ -5,6 +5,7 @@
 | Rule or Invariant | Authority | Enforcement |
 |---|---|---|
 | `normalize_latex` is best-effort and never raises; empty body returns `(False,None,None,None,"empty")` | normalization contract | `normalize_latex`; `tests/unit/test_formula_records.py::test_normalize_best_effort`, `test_normalize_empty_and_unparsed` |
+| A parse failure is named in `parse_error` (parser exception type and message, or an unimportable parser), never collapsed to a generic result | normalization contract | `_try_latex2sympy`; `tests/unit/test_formula_records.py::test_normalize_names_the_parser_failure_instead_of_hiding_it` |
 | Successful normalization returns canonical srepr and `sha256:` expr hash | identity contract | `normalize_latex`, `math_trace.equation_identity`; `tests/unit/test_formula_records.py::test_normalize_best_effort` |
 | `stable_record_id` is deterministic `sha256:` + 16 hex chars from identifying parts | record identity contract | `stable_record_id`; `tests/unit/test_formula_records.py::test_stable_record_id_deterministic` |
 | `extract_display_formulas` returns `(line, env, latex, start, end)` for display blocks | extraction contract | `extract_display_formulas`; `tests/unit/test_formula_records.py::test_extract_display_formulas` |
@@ -58,22 +59,22 @@ def _bare_body(latex: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def _try_latex2sympy(body: str) -> sp.Basic | None:
-    """Best-effort parse via latex2sympy2; returns None on any failure."""
+def _try_latex2sympy(body: str) -> tuple[sp.Basic | None, str | None]:
+    """Best-effort parse via latex2sympy2: the expression, or None and the named failure."""
     try:
         from latex2sympy2 import latex2sympy
-    except Exception:
-        return None
+    except ImportError as error:
+        return None, f"latex2sympy2 is not importable: {error}"
     try:
         expr = latex2sympy(body)
-    except Exception:
-        return None
+    except Exception as error:
+        return None, f"{type(error).__name__}: {error}"
     if not isinstance(expr, sp.Basic):
         try:
             expr = sp.sympify(expr)
-        except Exception:
-            return None
-    return expr
+        except Exception as error:
+            return None, f"{type(error).__name__}: {error}"
+    return expr, None
 
 
 def normalize_latex(latex: str) -> tuple[bool, str | None, str | None, str | None, str | None]:
@@ -82,9 +83,9 @@ def normalize_latex(latex: str) -> tuple[bool, str | None, str | None, str | Non
     if not body:
         return False, None, None, None, "empty"
     try:
-        expr = _try_latex2sympy(body)
+        expr, error = _try_latex2sympy(body)
         if expr is None:
-            raise ValueError("unparsed")
+            return False, None, None, None, error or "unparsed"
         cs = canonical_srepr(expr)
         return True, cs, expr_hash(expr), str(expr), None
     except Exception as exc:

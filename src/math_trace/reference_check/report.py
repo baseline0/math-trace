@@ -12,6 +12,7 @@
 | Expected-hashes file must exist/read as JSON with python/uv_lock_sha256/outputs; missing/unreadable is reported | reviewer-path expected-hashes contract | `read_expected`, `load_expected`; `tests/unit/test_reference_check.py::test_expected_problem_is_reported_as_failure`, `test_read_expected_reports_missing_and_unreadable`, `test_read_expected_reports_an_unreadable_file` |
 | `expected_payload` records python, uv_lock_sha256, and first-run outputs for a passing run | reviewer-path record contract | `expected_payload`; `tests/unit/test_reference_check.py::test_expected_payload_records_first_run_outputs` |
 | Provenance outside git repo is explicitly unknown/clean; git location vars are stripped from child env | reviewer-path provenance contract | `provenance`, `_clean_env`; `tests/unit/test_reference_check.py::test_provenance_outside_a_git_repository_is_explicitly_unknown` |
+| The reviewer path executes builds and contract tests through one injected process runner (default `subprocess.run`) | reviewer-path testability contract | `check`, `run_step`, `_run_contract_tests`; `tests/unit/test_reference_check.py::test_check_threads_the_injected_runner_through_build_and_contract_tests` |
 """
 
 from __future__ import annotations
@@ -208,8 +209,10 @@ def run_step(argv: tuple[str, ...], cwd: Path, *, runner=subprocess.run) -> Step
     return StepResult(argv=argv, returncode=done.returncode, seconds=round(time.monotonic() - started, 1))
 
 
-def _run_contract_tests(repo: Path, contract_tests: tuple[str, ...]) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
+def _run_contract_tests(
+    repo: Path, contract_tests: tuple[str, ...], *, runner=subprocess.run
+) -> subprocess.CompletedProcess[str]:
+    return runner(
         ["uv", "run", "pytest", "-q", "-p", "no:cacheprovider", *contract_tests],
         cwd=repo,
         capture_output=True,
@@ -219,8 +222,19 @@ def _run_contract_tests(repo: Path, contract_tests: tuple[str, ...]) -> subproce
     )
 
 
-def check(name: str, repo: Path, references: dict[str, Reference], *, use_expected: bool = True) -> Report:
-    """Run the full reviewer path for one registered reference. `use_expected=False` skips the recorded-hash comparison."""
+def check(
+    name: str,
+    repo: Path,
+    references: dict[str, Reference],
+    *,
+    use_expected: bool = True,
+    runner=subprocess.run,
+) -> Report:
+    """Run the full reviewer path for one registered reference. `use_expected=False` skips the recorded-hash comparison.
+
+    `runner` executes the build steps and contract tests (default: `subprocess.run`), so the orchestration can be
+    exercised without starting processes.
+    """
     reference = references[name]
     revision, tag, dirty = provenance(repo)
     report = Report(
@@ -237,12 +251,12 @@ def check(name: str, repo: Path, references: dict[str, Reference], *, use_expect
         report.expected, report.expected_problem = read_expected(base / reference.expected, reference)
     report.inputs = {name_: file_sha256(base / name_) for name_ in reference.required if (base / name_).is_file()}
     if not report.missing_required:
-        report.steps = [run_step(argv, base) for argv in reference.build]
+        report.steps = [run_step(argv, base, runner=runner) for argv in reference.build]
         report.outputs_run_1 = hash_files(base, reference.outputs)
-        report.steps += [run_step(argv, base) for argv in reference.build]
+        report.steps += [run_step(argv, base, runner=runner) for argv in reference.build]
         report.outputs_run_2 = hash_files(base, reference.outputs)
         report.deterministic = bool(report.outputs_run_1) and report.outputs_run_1 == report.outputs_run_2
-        tests = _run_contract_tests(repo, reference.contract_tests)
+        tests = _run_contract_tests(repo, reference.contract_tests, runner=runner)
         report.tests_returncode = tests.returncode
     report.failures = verdict(report)
     return report
