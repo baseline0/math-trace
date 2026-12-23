@@ -6,6 +6,7 @@ import asyncio
 import json
 
 import pytest
+import typer
 from fastapi import HTTPException
 
 from math_trace.server import routes_formulas_api, routes_formulas_browser
@@ -47,6 +48,15 @@ def test_get_formulas_missing_paper_raises_404(monkeypatch):
     assert exc.value.detail == "No formulas found for missing"
 
 
+def test_get_formulas_empty_equations_returns_success(monkeypatch):
+    """A cached paper with zero equations is still a successful load, not a 404."""
+    monkeypatch.setattr(routes_formulas_api, "_load_extracted_paper", lambda paper_id: {"equations": []})
+
+    body = asyncio.run(routes_formulas_api.get_formulas("2609.21904"))
+
+    assert body == {"status": "success", "formulas": []}
+
+
 def test_get_formulas_file_not_found_maps_to_404(monkeypatch):
     def _missing(_paper_id):
         raise FileNotFoundError("missing")
@@ -72,7 +82,8 @@ def test_get_preview_returns_latex(monkeypatch):
     assert body == {"status": "success", "latex": "a=b"}
 
 
-def test_get_preview_invalid_id_returns_400(monkeypatch):
+@pytest.mark.parametrize("formula_id", ["bad", "eq", "eqx"])
+def test_get_preview_invalid_id_returns_400(monkeypatch, formula_id):
     monkeypatch.setattr(
         routes_formulas_api,
         "_load_extracted_paper",
@@ -80,10 +91,32 @@ def test_get_preview_invalid_id_returns_400(monkeypatch):
     )
 
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(routes_formulas_api.get_preview("2609.21904", "bad"))
+        asyncio.run(routes_formulas_api.get_preview("2609.21904", formula_id))
 
     assert exc.value.status_code == 400
     assert exc.value.detail == "Invalid formula ID"
+
+
+def test_get_preview_numeric_id_returns_latex(monkeypatch):
+    monkeypatch.setattr(
+        routes_formulas_api,
+        "_load_extracted_paper",
+        lambda paper_id: {"equations": [{"latex": "x+y"}, {"latex": "a=b"}]},
+    )
+
+    body = asyncio.run(routes_formulas_api.get_preview("2609.21904", "1"))
+
+    assert body == {"status": "success", "latex": "a=b"}
+
+
+def test_get_preview_empty_equations_returns_404(monkeypatch):
+    monkeypatch.setattr(routes_formulas_api, "_load_extracted_paper", lambda paper_id: {"equations": []})
+
+    with pytest.raises(HTTPException) as exc:
+        asyncio.run(routes_formulas_api.get_preview("2609.21904", "eq0"))
+
+    assert exc.value.status_code == 404
+    assert exc.value.detail == "Formula eq0 not found"
 
 
 def test_get_preview_out_of_range_returns_404(monkeypatch):
@@ -258,6 +291,16 @@ def test_browse_arxiv_papers_error_renders_fragment(monkeypatch):
     assert bytes(resp.body).decode() == '<p style="color: #999;">Unable to load papers. Please try again.</p>'
 
 
+def test_browse_arxiv_papers_rendering_error_returns_fragment(monkeypatch):
+    """A malformed paper entry renders the error fragment instead of escaping as HTTP 500."""
+    monkeypatch.setattr("math_trace.formula_browser.arxiv_papers", lambda limit=20: [{"paper_id": "x"}])
+
+    resp = asyncio.run(routes_formulas_browser.browse_arxiv_papers())
+
+    assert resp.status_code == 200
+    assert bytes(resp.body).decode() == '<p style="color: #999;">Unable to load papers. Please try again.</p>'
+
+
 def test_browse_local_models_empty_renders_message(monkeypatch):
     monkeypatch.setattr("math_trace.formula_browser.local_models", lambda pattern="*/src/model.py", root=".": [])
 
@@ -281,6 +324,18 @@ def test_browse_local_models_error_renders_fragment(monkeypatch):
     assert bytes(resp.body).decode() == '<p style="color: #999;">Unable to load models. Please try again.</p>'
 
 
+def test_browse_local_models_rendering_error_returns_fragment(monkeypatch):
+    """A malformed model entry renders the error fragment instead of escaping as HTTP 500."""
+    monkeypatch.setattr(
+        "math_trace.formula_browser.local_models", lambda pattern="*/src/model.py", root=".": [{"path": "x"}]
+    )
+
+    resp = asyncio.run(routes_formulas_browser.browse_local_models())
+
+    assert resp.status_code == 200
+    assert bytes(resp.body).decode() == '<p style="color: #999;">Unable to load models. Please try again.</p>'
+
+
 def test_get_arxiv_equations_error_renders_fragment(monkeypatch):
     def _boom(paper_id):
         raise RuntimeError("boom")
@@ -293,6 +348,33 @@ def test_get_arxiv_equations_error_renders_fragment(monkeypatch):
     assert bytes(resp.body).decode() == '<p style="color: #d32f2f;">Unable to load equations. Please try again.</p>'
 
 
+def test_get_arxiv_equations_cli_exit_returns_fragment(monkeypatch):
+    """A missing paper raises typer.Exit in the CLI helper; the HTMX route still returns HTML."""
+
+    def _exit(paper_id):
+        raise typer.Exit(1)
+
+    monkeypatch.setattr("math_trace.formula_browser.arxiv_equations", _exit)
+
+    resp = asyncio.run(routes_formulas_browser.get_arxiv_equations("missing"))
+
+    assert resp.status_code == 200
+    assert bytes(resp.body).decode() == '<p style="color: #d32f2f;">Unable to load equations. Please try again.</p>'
+
+
+def test_get_arxiv_equations_rendering_error_returns_fragment(monkeypatch):
+    """A malformed equation renders the error fragment instead of a traceback."""
+    monkeypatch.setattr(
+        "math_trace.formula_browser.arxiv_equations",
+        lambda paper_id: {"title": "Paper", "authors": "Author", "equations": [{"name": "eq1"}]},
+    )
+
+    resp = asyncio.run(routes_formulas_browser.get_arxiv_equations("2609.21904"))
+
+    assert resp.status_code == 200
+    assert bytes(resp.body).decode() == '<p style="color: #d32f2f;">Unable to load equations. Please try again.</p>'
+
+
 def test_get_local_model_formulas_exception_renders_fragment(monkeypatch):
     def _boom(path):
         raise RuntimeError("boom")
@@ -300,6 +382,33 @@ def test_get_local_model_formulas_exception_renders_fragment(monkeypatch):
     monkeypatch.setattr("math_trace.formula_browser.local_model_formulas", _boom)
 
     resp = asyncio.run(routes_formulas_browser.get_local_model_formulas("bad.py"))
+
+    assert resp.status_code == 200
+    assert bytes(resp.body).decode() == '<p style="color: #d32f2f;">Unable to load formulas from this file.</p>'
+
+
+def test_get_local_model_formulas_cli_exit_returns_fragment(monkeypatch):
+    """A missing file raises typer.Exit in the CLI helper; the HTMX route still returns HTML."""
+
+    def _exit(path):
+        raise typer.Exit(1)
+
+    monkeypatch.setattr("math_trace.formula_browser.local_model_formulas", _exit)
+
+    resp = asyncio.run(routes_formulas_browser.get_local_model_formulas("missing.py"))
+
+    assert resp.status_code == 200
+    assert bytes(resp.body).decode() == '<p style="color: #d32f2f;">Unable to load formulas from this file.</p>'
+
+
+def test_get_local_model_formulas_rendering_error_returns_fragment(monkeypatch):
+    """A malformed formula entry renders the error fragment instead of a traceback."""
+    monkeypatch.setattr(
+        "math_trace.formula_browser.local_model_formulas",
+        lambda path: {"formulas": [{"name": "f1"}]},
+    )
+
+    resp = asyncio.run(routes_formulas_browser.get_local_model_formulas("model.py"))
 
     assert resp.status_code == 200
     assert bytes(resp.body).decode() == '<p style="color: #d32f2f;">Unable to load formulas from this file.</p>'

@@ -2,6 +2,22 @@
 
 Typer CLI commands that the FastAPI server routes expose.
 Provides unified interface for formula discovery.
+
+## Error contract
+
+These functions are the error sources behind the formula routes; the routes
+decide what the user sees.
+
+- ``arxiv_papers`` / ``local_models`` degrade: unreadable or malformed cache
+  entries are logged and skipped, and an unsafe glob pattern falls back to the
+  default, so the browser renders its empty-state fragment.
+- ``arxiv_equations`` raises ``typer.Exit(1)`` for a malformed or missing paper
+  id and lets corrupt cache JSON propagate; the HTTP route turns either into
+  the pinned HTML error fragment.
+- ``local_model_formulas`` raises ``typer.Exit(1)`` for a missing file, returns
+  ``{"error": ...}`` for import/syntax failures, and records per-formula
+  extraction failures as placeholder LaTeX; the HTTP route renders an error
+  fragment for the first two.
 """
 
 from __future__ import annotations

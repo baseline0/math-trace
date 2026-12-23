@@ -1,4 +1,20 @@
-"""JSON API routes for cached/extracted formulas."""
+"""JSON API routes for cached/extracted formulas.
+
+## Error contract
+
+| Branch | Response | Intent |
+|---|---|---|
+| Loader returns no data | 404 with a ``detail`` naming the paper | intentional |
+| Loader raises ``FileNotFoundError`` | 404 with a ``detail`` naming the paper | intentional |
+| Loader raises ``HTTPException`` | propagated unchanged | intentional |
+| ``formula_id`` does not parse as an index | 400 ``Invalid formula ID`` | intentional |
+| Formula index out of range (negative included) | 404 naming the formula | intentional |
+| Anything else | 500 with the exception message | intentional |
+
+The 500 detail echoes the exception message by contract (pinned in
+``tests/unit/test_routes_formulas_characterization.py``); the traceback is
+logged server-side and never returned.
+"""
 
 from __future__ import annotations
 
@@ -51,7 +67,7 @@ async def get_formulas(paper_id: str):
     except FileNotFoundError as e:
         raise HTTPException(status_code=404, detail=f"Formulas not found for {paper_id}") from e
     except Exception as e:
-        logger.error(f"Error loading formulas: {e}")
+        logger.exception(f"Error loading formulas: {e}")
         raise HTTPException(status_code=500, detail=str(e)) from e
 
 
@@ -84,5 +100,5 @@ async def get_preview(paper_id: str, formula_id: str):
     except FileNotFoundError as e:
         raise HTTPException(status_code=404, detail=f"Paper {paper_id} not found") from e
     except Exception as e:
-        logger.error(f"Error getting preview: {e}")
+        logger.exception(f"Error getting preview: {e}")
         raise HTTPException(status_code=500, detail=str(e)) from e

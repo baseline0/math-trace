@@ -1,4 +1,23 @@
-"""HTMX/HTML fragment routes for browsing formulas."""
+"""HTMX/HTML fragment routes for browsing formulas.
+
+## Error contract
+
+Every branch returns HTTP 200 with an HTML fragment: HTMX only swaps a
+fragment on a successful response, so loader and rendering failures render a
+stable message instead of a JSON error page. The exact fragments are pinned in
+``tests/unit/test_routes_formulas_characterization.py``:
+
+| Route | Failure | Fragment |
+|---|---|---|
+| ``/api/formulas/arxiv-papers`` | listing or rendering raises | ``Unable to load papers. Please try again.`` |
+| ``/api/formulas/arxiv-papers`` | no cached papers | ``No cached papers found. Use POST /api/arxiv/extract to download one.`` |
+| ``/api/formulas/local-models`` | listing or rendering raises | ``Unable to load models. Please try again.`` |
+| ``/api/formulas/local-models`` | no matching models | ``No model.py files found matching pattern. Try exploring examples/*/src/model.py`` |
+| ``/api/formulas/arxiv/{paper_id}/equations`` | loading or rendering raises | ``Unable to load equations. Please try again.`` |
+| ``/api/formulas/local/{path}/equations`` | loader reports an error or raises | ``Unable to load formulas from this file.`` |
+
+The traceback is logged server-side; it is never part of the fragment.
+"""
 
 from __future__ import annotations
 
@@ -24,32 +43,32 @@ async def browse_arxiv_papers(limit: int = 20):
 
     try:
         papers = arxiv_papers(limit=limit)
+
+        if not papers:
+            return _html_fragment(
+                '<p style="color: #999;">No cached papers found. Use POST /api/arxiv/extract to download one.</p>'
+            )
+
+        html_parts = ['<div style="display: flex; flex-direction: column; gap: 6px;">']
+        for paper in papers:
+            safe_paper_id = html.escape(str(paper["paper_id"]), quote=True)
+            safe_title = html.escape(str(paper["title"][:50]))
+
+            html_parts.append(f"""
+            <div style="padding: 8px; background: #f5f5f5; border-radius: 4px; cursor: pointer;"
+                 hx-get="/api/formulas/arxiv/{safe_paper_id}/equations"
+                 hx-target="#formula-browser-equations"
+                 hx-swap="innerHTML">
+                <div style="font-weight: 500; font-size: 12px;">{safe_title}</div>
+                <div style="font-size: 11px; color: #666;">{safe_paper_id} • {paper["total_equations"]} eq • {paper["converted_equations"]} ✅</div>
+            </div>
+            """)
+        html_parts.append("</div>")
+
+        return _html_fragment("".join(html_parts))
     except Exception as e:
-        logger.error(f"Error listing papers: {e}")
+        logger.exception(f"Error listing papers: {e}")
         return _html_fragment('<p style="color: #999;">Unable to load papers. Please try again.</p>')
-
-    if not papers:
-        return _html_fragment(
-            '<p style="color: #999;">No cached papers found. Use POST /api/arxiv/extract to download one.</p>'
-        )
-
-    html_parts = ['<div style="display: flex; flex-direction: column; gap: 6px;">']
-    for paper in papers:
-        safe_paper_id = html.escape(str(paper["paper_id"]), quote=True)
-        safe_title = html.escape(str(paper["title"][:50]))
-
-        html_parts.append(f"""
-        <div style="padding: 8px; background: #f5f5f5; border-radius: 4px; cursor: pointer;"
-             hx-get="/api/formulas/arxiv/{safe_paper_id}/equations"
-             hx-target="#formula-browser-equations"
-             hx-swap="innerHTML">
-            <div style="font-weight: 500; font-size: 12px;">{safe_title}</div>
-            <div style="font-size: 11px; color: #666;">{safe_paper_id} • {paper["total_equations"]} eq • {paper["converted_equations"]} ✅</div>
-        </div>
-        """)
-    html_parts.append("</div>")
-
-    return _html_fragment("".join(html_parts))
 
 
 async def browse_local_models(pattern: str = "*/src/model.py", root: str = "."):
@@ -58,32 +77,32 @@ async def browse_local_models(pattern: str = "*/src/model.py", root: str = "."):
 
     try:
         models = local_models(pattern=pattern, root=root)
+
+        if not models:
+            return _html_fragment(
+                '<p style="color: #999;">No model.py files found matching pattern. Try exploring examples/*/src/model.py</p>'
+            )
+
+        html_parts = ['<div style="display: flex; flex-direction: column; gap: 6px;">']
+        for model in models:
+            safe_path = html.escape(str(model["path"]), quote=True)
+            safe_path_display = html.escape(str(model["path"]))
+
+            html_parts.append(f"""
+            <div style="padding: 8px; background: #f5f5f5; border-radius: 4px; cursor: pointer;"
+                 hx-get="/api/formulas/local/{safe_path}/equations"
+                 hx-target="#formula-browser-equations"
+                 hx-swap="innerHTML">
+                <div style="font-weight: 500; font-size: 12px;">🐍 {safe_path_display}</div>
+                <div style="font-size: 11px; color: #666;">{model["formula_count"]} formulas</div>
+            </div>
+            """)
+        html_parts.append("</div>")
+
+        return _html_fragment("".join(html_parts))
     except Exception as e:
-        logger.error(f"Error listing models: {e}")
+        logger.exception(f"Error listing models: {e}")
         return _html_fragment('<p style="color: #999;">Unable to load models. Please try again.</p>')
-
-    if not models:
-        return _html_fragment(
-            '<p style="color: #999;">No model.py files found matching pattern. Try exploring examples/*/src/model.py</p>'
-        )
-
-    html_parts = ['<div style="display: flex; flex-direction: column; gap: 6px;">']
-    for model in models:
-        safe_path = html.escape(str(model["path"]), quote=True)
-        safe_path_display = html.escape(str(model["path"]))
-
-        html_parts.append(f"""
-        <div style="padding: 8px; background: #f5f5f5; border-radius: 4px; cursor: pointer;"
-             hx-get="/api/formulas/local/{safe_path}/equations"
-             hx-target="#formula-browser-equations"
-             hx-swap="innerHTML">
-            <div style="font-weight: 500; font-size: 12px;">🐍 {safe_path_display}</div>
-            <div style="font-size: 11px; color: #666;">{model["formula_count"]} formulas</div>
-        </div>
-        """)
-    html_parts.append("</div>")
-
-    return _html_fragment("".join(html_parts))
 
 
 async def get_arxiv_equations(paper_id: str):
@@ -123,7 +142,7 @@ async def get_arxiv_equations(paper_id: str):
 
         return _html_fragment("".join(html_parts))
     except Exception as e:
-        logger.error(f"Error getting equations for {paper_id}: {e}")
+        logger.exception(f"Error getting equations for {paper_id}: {e}")
         return _html_fragment('<p style="color: #d32f2f;">Unable to load equations. Please try again.</p>')
 
 
@@ -161,5 +180,5 @@ async def get_local_model_formulas(path: str):
 
         return _html_fragment("".join(html_parts))
     except Exception as e:
-        logger.error(f"Error loading formulas from {path}: {e}")
+        logger.exception(f"Error loading formulas from {path}: {e}")
         return _html_fragment('<p style="color: #d32f2f;">Unable to load formulas from this file.</p>')
