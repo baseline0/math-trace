@@ -49,7 +49,7 @@ Then:
 1. Write all mathematical formulas in Python/SymPy in `model.py`
 2. Add `.to_latex()` method to each formula for export
 3. Build pipeline: SymPy → LaTeX → Typst (automatic)
-4. Write tests in `tests/test_model_export.py` to verify
+4. Write tests in `tests/unit/test_model_export.py` to verify
 5. Document formula source line in metadata (traceability)
 
 ### Code Pattern

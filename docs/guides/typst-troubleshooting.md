@@ -134,7 +134,7 @@ error: file not found (searched at [...], [...])
 
 **Debug:** Before referencing a file, generate it:
 ```bash
-python model.py  # Creates generated/formulas.typ
+just formulas  # Creates generated/formulas.typ
 ```
 
 ---
@@ -364,7 +364,7 @@ The function above is defined in `model.py`.
 **Error: "file not found"**
 - Verify the file exists: `ls generated/formulas.typ`
 - Check the path uses forward slashes: `generated/formulas.typ` not `generated\formulas.typ`
-- Make sure you ran `python model.py` first
+- Make sure you ran `just formulas` first
 
 **Error: "unknown function"**
 - Check for typos: `#let` not `#lets`, `#set` not `#sets`
@@ -381,7 +381,7 @@ The function above is defined in `model.py`.
 
 1. **Always escape `/*` inside bold:** Use `\/*` not `/*`
 2. **Use forward slashes in paths:** Always `generated/formulas.typ`, never backslashes
-3. **Verify includes exist:** Run `python model.py` before building
+3. **Verify includes exist:** Run `just formulas` before building
 4. **Test locally first:** `typst compile main.typ test.pdf` before committing
 5. **Review CI/CD output:** GitHub Actions will catch syntax errors
 6. **Use functions for complex formatting:** `#strong[...]` instead of nested `*...*`
@@ -444,8 +444,8 @@ That's it! The check now runs for all contributors.
 - [Typst Documentation](https://typst.app/docs/)
 - [GitHub: typst/typst](https://github.com/typst/typst)
 - [math-trace README](../README.md)
-- [build_paper.py](../examples/membrane-dynamics/build_paper.py) — How formulas are generated
-- [TYPST-LINTING.md](TYPST-LINTING.md) — How we check your code
+- [build_paper.py](../../examples/membrane-dynamics/build_paper.py) — How formulas are generated
+- [typst-linting.md](typst-linting.md) — How we check your code
 
 ---
 

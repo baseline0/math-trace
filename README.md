@@ -7,7 +7,7 @@
 
 **math-trace makes mathematical references reproducible: each reference connects its equations, assumptions, implementation, tests, and generated results in one inspectable workflow.**
 
-Its flagship reference, `sidorenko-turan`, reproduces one result: a Turán-density bound for r-uniform hypergraphs with r ≥ 3. The paper proves that bound. It is not a proof of Sidorenko's conjecture. The reviewer command `just reference-check` rebuilds the reference from a clone, checks it, and writes a JSON report.
+Its flagship reference, `sidorenko-turan`, reproduces one result: a Turán-density bound for r-uniform hypergraphs with r ≥ 3. The paper proves that bound. It is not a proof of Sidorenko's conjecture. The reviewer command `just reference-check` rebuilds the reference from one checkout, checks it, and writes a JSON report.
 
 **Status: pre-release.** The version is 0.1.0. v1.0.0 is not tagged, and the external reproducibility review has not started.
 
@@ -24,11 +24,11 @@ git clone https://github.com/baseline0/math-trace.git
 cd math-trace
 uv sync --frozen        # Python 3.13 and the dependencies pinned in uv.lock
 just reference-check    # rebuilds sidorenko-turan twice, then runs its contract tests
-just init-reference --name my-ref   # scaffold a new reference from sidorenko-turan
 echo $?                 # 0 = pass, 1 = fail
+just init-reference --name my-ref   # scaffold a new reference from sidorenko-turan
 ```
 
-On success the last line is `sidorenko-turan: pass (report: .../examples/sidorenko-turan/generated/reference-report.json)`. On failure the command prints one line per failed check, for example `contract tests exited 1`, and exits 1. The report is written in both cases, so the failure can be read there.
+On success the command's last line is `sidorenko-turan: pass (report: .../examples/sidorenko-turan/generated/reference-report.json)`. On failure it prints one line per failed check, for example `contract tests exited 1`, and exits 1. The report is written in both cases, so the failure can be read there.
 
 To check the other registered reference, `epidemiology-sir` (a secondary example), run `just reference-check epidemiology-sir`. An unknown name exits 2 and lists the known names.
 
@@ -74,11 +74,11 @@ The check does **not** establish:
 
 ## Add or review a reference
 
-**To review a reference:** run `just reference-check <name>`, then read `examples/<name>/generated/reference-report.json`. Its `result` field is `pass` or `fail`, and `failures` lists each reason. The reasons are: missing required files, a build step that exited non-zero, failing contract tests, no outputs, and outputs that differ between two builds.
+**To review a reference:** run `just reference-check <name>`, then read `examples/<name>/generated/reference-report.json`. Its `result` field is `pass` or `fail`, and `failures` lists each reason. The reasons are: missing required files, a build step that exited non-zero, failing contract tests, no outputs, outputs that differ between two builds, an expected-hashes file that is missing or unreadable, and outputs that differ from the recorded hashes.
 
 **To add a reference:**
 
-1. Add a `Reference` entry to `REFERENCES` in `src/math_trace/reference_check.py`. It names the directory, the build commands (run inside that directory), the required files, the output glob patterns, and the contract test files (relative to the repo root).
+1. Add a `Reference` entry to `REFERENCES` in `src/math_trace/reference_check/registry.py`. It names the directory, the build commands (run inside that directory), the required files, the output glob patterns, and the contract test files (relative to the repo root).
 2. Write the contract tests. Put them under `tests/integration/` or `tests/unit/`, and list them in the entry.
 3. Run `just reference-check <name>` until it passes. Add a test to `tests/unit/test_reference_check.py` that the new entry is registered, following `test_the_epidemiology_reference_is_registered_with_its_contract_tests`.
 
@@ -86,7 +86,8 @@ The registry is code, so a new reference is a reviewed change, not a configurati
 
 ## Limitations
 
-- **Not released.** The version is 0.1.0. v1.0.0 is not tagged, and the external reproducibility review has not started. - **Two registered references.** `sidorenko-turan` is the flagship. `epidemiology-sir` is a secondary example.
+- **Not released.** The version is 0.1.0. v1.0.0 is not tagged, and the external reproducibility review has not started.
+- **Two registered references.** `sidorenko-turan` is the flagship. `epidemiology-sir` is a secondary example.
 - **Lean is recorded, not rebuilt here.** This repository holds two verbatim Lean definitions and the recorded evidence, not the full Lean project. Its build and axiom checks come from the upstream commit.
 - **The Comparator run used network access.** The offline (Phase B) configuration has not been shown to reproduce it.
 - **The companion table checks arithmetic only.** Matching the Lean statement to the paper is the Comparator's job, not `build_table.py`'s.
@@ -98,12 +99,8 @@ The registry is code, so a new reference is a reviewed change, not a configurati
 ## Lean hardness probe validation
 
 `just serve` exposes `/hardness`, a read-only dashboard for a `lean-hardness-probe`
-checkout. It reads `reports/summary.json` and `reports/attempts/*.jsonl` without
-modifying them. Set `LEAN_HARDNESS_PROBE_ROOT` to point at another checkout.
-
-The read-only JSON endpoints follow the same static-site pattern as the Stacks
-Project browser: `/api/hardness/summary`, `/api/hardness/cases/{case_id}`,
-`/api/hardness/attempts`, and `/api/hardness/attempts/{case_id}`.
+checkout. Set `LEAN_HARDNESS_PROBE_ROOT` to point at another checkout. The
+endpoint contract is in the `src/math_trace/server/routes_hardness.py` docstring.
 
 ## For contributors
 
@@ -113,7 +110,7 @@ Formula-to-code traceability for researchers who want reproducible mathematics. 
 
 ### What math-trace Guarantees
 
-Every formula in your paper is **traced to source code** (SymPy model → paper, tagged with filename:line), **tested** (`tests/unit/test_guarantees.py`), **reproducible** (same equation, same output), and **publication-ready** (`just paper` needs Typst on PATH; `just view-paper` opens the PDF).
+Every formula in your paper is **traced to source code** (SymPy model → paper, with `source_line` captured from the `Formula(` call site), **tested** (`tests/unit/test_guarantees.py`), **reproducible** (same equation, same output), and **publication-ready** (`just paper` needs Typst on PATH; `just view-paper` opens the PDF). The guarantees are pinned by that test file, not by this list.
 
 ⚠️ **What this does NOT mean**: a ✅ "verified" badge means "equation transcribed correctly" — not scientific validity, empirical adequacy, numerical stability of external libraries, or parameter estimation. Those remain peer review's and your job.
 
@@ -128,7 +125,7 @@ math-trace connects:
 - **Lean proofs** (optional) → formal verification
 - **Palomar registry** (optional) → publication registration
 
-One edit to `model.py` updates your paper automatically.
+One edit to `src/model.py` updates your paper automatically.
 
 ### Requirements
 
@@ -151,7 +148,7 @@ The included example demonstrates end-to-end formula traceability:
 
 #### Step 1: Define Formulas in Python
 
-`examples/membrane-dynamics/model.py` (source of truth):
+`examples/membrane-dynamics/src/model.py` (source of truth):
 
 ```python
 import sympy as sp
@@ -166,18 +163,20 @@ rate_expr = k * sp.binomial(n_a, 2)  # Rate law: r = k * n_a * (n_a - 1) / 2
 `main.typ` imports and displays:
 
 ```typst
+#import "generated/formulas.typ": rate
+
 #figure(
-  align(center, $k binomial(n_a, 2)$),
-  caption: [Rate law (from model.py:25)]
+  align(center, rate),
+  caption: [Rate law (from src/model.py)]
 )
 ```
 
 #### Step 3: Validate with Simulation
 
-`simulate.py` uses the same formula:
+`examples/membrane-dynamics/src/simulate.py` uses the same formula:
 
 ```python
-# This MUST match model.py:25 exactly
+# This MUST match examples/membrane-dynamics/src/model.py exactly
 rate = k_val * na * (na - 1) / 2
 ```
 
@@ -185,7 +184,7 @@ Tests verify code ↔ formula equivalence.
 
 #### Step 4: Formalize (Optional)
 
-`lean/Challenge.lean` states the theorem:
+`examples/membrane-dynamics/lean/Challenge.lean` states the theorem:
 
 ```lean
 def rate (k : ℝ) (n : ℕ) : ℝ := k * (n : ℝ) * ((n : ℝ) - 1) / 2
@@ -194,7 +193,7 @@ def rate (k : ℝ) (n : ℕ) : ℝ := k * (n : ℝ) * ((n : ℝ) - 1) / 2
 #### The Traceability Chain
 
 ```
-model.py (SymPy: source of truth)
+src/model.py (SymPy: source of truth)
     ↓
 generated/formulas.typ (automatic LaTeX → Typst)
     ↓
@@ -202,7 +201,7 @@ main.typ (your paper)
     ↓
 main.pdf (compiled PDF)
     ↓
-simulate.py (validation: formulas match code)
+src/simulate.py (validation: formulas match code)
     ↓
 tests/ (proof: simulations match equations)
     ↓
@@ -211,22 +210,22 @@ lean/ (optional: formal proof)
 Palomar Registry (optional: publish formalization)
 ```
 
-**Key principle**: Edit formulas once in `model.py`. Everything updates automatically.
+**Key principle**: Edit formulas once in `src/model.py`. Everything updates automatically.
 
 ### Getting Started (5 Minutes)
 
 - **Users**: see the [Getting Started Guide](docs/guides/getting-started-external.md) — install, run the example, adapt to your domain.
-- **Contributors — fork a template**: **[simple-physics](templates/simple-physics/)** (harmonic oscillator) or **[biochemistry](templates/biochemistry/)** (Michaelis-Menten kinetics); copy one, then edit `model.py`, `simulate.py`, and `main.typ` with your research. See [templates/TEMPLATE-USAGE.md](templates/TEMPLATE-USAGE.md) for the adaptation guide, multi-domain examples, and publishing workflows.
+- **Contributors — fork a template**: **[simple-physics](templates/simple-physics/)** (harmonic oscillator) or **[biochemistry](templates/biochemistry/)** (Michaelis-Menten kinetics); copy one, then edit `src/model.py`, `src/simulate.py`, and `main.typ` with your research. See [templates/TEMPLATE-USAGE.md](templates/TEMPLATE-USAGE.md) for the adaptation guide, multi-domain examples, and publishing workflows.
 - **Contributors — add your domain**: see the [Contributing Guide](CONTRIBUTING.md).
 
 #### Full Workflow
 
 1. Clone the repo and enter `examples/membrane-dynamics/`.
-2. Edit `model.py` with your formulas (SymPy is the source of truth), e.g. `your_formula = k * sp.binomial(n, 2)`.
-3. Update `main.typ` to use your formulas and adapt `simulate.py` to compute your results.
-4. `just paper` to build `main.pdf`; optionally formalize in `lean/Challenge.lean` (see `examples/membrane-dynamics/lean/` for structure).
+2. Edit `src/model.py` with your formulas (SymPy is the source of truth), e.g. `your_formula = k * sp.binomial(n, 2)`.
+3. Update `main.typ` to use your formulas and adapt `src/simulate.py` to compute your results.
+4. `just paper` to build `main.pdf`; optionally formalize in `examples/membrane-dynamics/lean/Challenge.lean` (see `examples/membrane-dynamics/lean/` for structure).
 
-No recipe compiles the Lean files yet. `just lean-health` only checks an existing Lean/Mathlib install (read-only).
+Lean recipes: `just lean-health` checks an existing Lean/Mathlib install (read-only), `just lean-verify` builds the Lean project, `just lean-audit` rejects `sorryAx`, and `just lean-gauntlet` adds a forbidden-token scan.
 
 ### Project Structure
 
@@ -236,9 +235,11 @@ math-trace/
 ├── pyproject.toml              # Dependencies and package config
 ├── README.md                   # This file
 │
-├── src/math_trace/             # Reusable library for formula conversion
-│   ├── generators.py           # SymPy → LaTeX/Typst converters
-│   └── services.py             # High-level API
+├── src/math_trace/             # Reusable library
+│   ├── generators/             # SymPy → LaTeX/Typst converters
+│   ├── services/               # High-level API (downloader, extractor, presentation builder)
+│   ├── reference_check/        # Reviewer path: rebuild a reference and report what was checked
+│   └── server/                 # FastAPI formula browser and hardness dashboard
 │
 ├── examples/
 │   ├── membrane-dynamics/      # Complete end-to-end example (clone & just paper)
@@ -255,8 +256,12 @@ math-trace/
 │   ├── e2e/                    # End-to-end arXiv pipeline (just e2e-test)
 │   └── examples/               # End-to-end workflow examples
 │
-├── docs/
-│   └── adr/                    # Architecture decisions
+├── docs/                       # Documentation (index in docs/README.md)
+│   ├── adr/                    # Architecture decisions
+│   ├── guides/                 # How-to guides
+│   ├── research/               # Research notes
+│   ├── reviews/                # Recorded external reviews
+│   └── archived/               # Historical documents
 │
 └── LICENSE                     # MIT license
 ```
@@ -279,21 +284,22 @@ See [docs/adr/](docs/adr/) for architecture decisions.
 Every formula, theorem, and proof links to its source:
 
 ```python
-# model.py
-rate_formula = Formula(
-    expr=k * sp.binomial(n_a, 2),
-    source_line=25,  # Always document where this comes from
+# examples/membrane-dynamics/src/model.py
+rate = Formula(
+    name="rate",
+    latex=sp.latex(rate_simplified),
+    description="Transition rate for rule 2a → b under mass-action kinetics",
 )
 ```
 
 ```typst
 // main.typ
-#figure(align(center, rate), caption: [Rate law (from model.py:25)])
+#figure(align(center, rate), caption: [Rate law (from src/model.py)])
 ```
 
 ```lean
 -- Challenge.lean
-/-- Derived from model.py:25 -/
+/-- Derived from src/model.py -/
 def rate (k : ℝ) (n : ℕ) : ℝ := ...
 ```
 
@@ -320,29 +326,19 @@ just typecheck         # Type check Python code
 
 #### Pre-commit Hooks
 
-This repository uses [pre-commit](https://pre-commit.com) to enforce code quality before commits and tests before pushes.
+This repository uses [pre-commit](https://pre-commit.com) to run fast checks before commits. The hook list, priorities and stages live in `.pre-commit-config.yaml`; that file is the source of truth and is not duplicated here.
 
 **Install hooks** (one-time setup):
 ```bash
 uv run pre-commit install --install-hooks
 ```
 
-**Hook stages**:
-- **Pre-commit** (runs on `git commit`, stage `pre-commit`):
-  - Whitespace and formatting (ruff, trailing whitespace, etc.)
-  - Python syntax validation
-  - YAML/TOML validation
-  - Private-key detection, and a check for `.env`, `.key`, and `.pem` files in `src/` and `tests/`
-
-- **Pre-push** (runs on `git push`, stage `pre-push`): `just test-unit`, which runs `tests/unit` only
-
-`pre-commit install` also installs the pre-push hook, because `default_install_hook_types` in `.pre-commit-config.yaml` lists both.
+Only the `pre-commit` stage is installed (`default_install_hook_types`). There is no pre-push hook, so run `just test-unit` yourself before pushing.
 
 **Manual control**:
 ```bash
 uv run pre-commit run --all-files  # Run all hooks on all files
 uv run pre-commit run --hook-stage pre-commit   # Run only commit-stage hooks
-uv run pre-commit run --hook-stage pre-push     # Run only push-stage hooks
 ```
 
 If a hook is wrong, raise it with the maintainers rather than bypassing it.
@@ -360,7 +356,7 @@ just clean-generated   # Remove generated files
 #### I just want to write a paper
 
 1. Follow [Getting Started Guide](docs/guides/getting-started-external.md)
-2. Clone the example, edit `model.py`, run `just paper`
+2. Clone the example, edit `src/model.py`, run `just paper`
 3. Cite math-trace in your paper (see citation below)
 
 #### I want to contribute a domain example
@@ -446,4 +442,4 @@ MIT — See [LICENSE](LICENSE) for details.
 
 **Why math-trace?**
 
-Rigorous mathematics deserves rigorous traceability. Every equation should link to its proof, every theorem to its formalization, every formula to the code that uses it. With math-trace, one edit to `model.py` updates your entire paper—formulas, figures, proofs, and all.
+Rigorous mathematics deserves rigorous traceability. Every equation should link to its proof, every theorem to its formalization, every formula to the code that uses it. With math-trace, one edit to `src/model.py` updates your entire paper—formulas, figures, proofs, and all.

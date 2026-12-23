@@ -50,11 +50,11 @@ When you push or open a PR:
 - Which file and line failed.
 - Why it failed.
 - What the suggested fix is.
-- Link to relevant section of TYPST-GOTCHAS.md.
+- Link to relevant section of typst-troubleshooting.md.
 
 ### 3. You fix it
 
-Look up the error in [TYPST-GOTCHAS.md](TYPST-GOTCHAS.md), fix it locally, commit again.
+Look up the error in [typst-troubleshooting.md](typst-troubleshooting.md), fix it locally, commit again.
 
 ---
 
@@ -216,11 +216,11 @@ typst compile examples/membrane-dynamics/main.typ /tmp/test.pdf --diagnostic
 | Error | Cause | Fix |
 |-------|-------|-----|
 | `unclosed delimiter` | `/*` inside bold text like `*lean/*` | Use `*lean\/*` (escape) or `strong("lean/")` |
-| `file not found` | Missing `#include` file | Run `python model.py` to generate it |
+| `file not found` | Missing `#include` file | Run `just formulas` to generate it |
 | Weird emphasis | Nested bold/italic | Use functions: `strong([...])` instead of `*...*` |
 | Path doesn't work | Backslashes in paths | Use forward slashes: `"path/to/file"` |
 
-**For more:** See [TYPST-GOTCHAS.md](TYPST-GOTCHAS.md).
+**For more:** See [typst-troubleshooting.md](typst-troubleshooting.md).
 
 ---
 

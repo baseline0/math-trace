@@ -11,9 +11,7 @@ Extract equations from any arXiv paper and convert them to SymPy for interactive
 ### 1. Extract Equations from Paper (Fast, ~3 seconds)
 
 ```bash
-curl -X POST http://localhost:8000/api/arxiv/extract \
-  -H "Content-Type: application/json" \
-  -d '{"paper_url_or_id": "2301.13848"}'
+curl -X POST 'http://localhost:8080/api/arxiv/extract?paper_url_or_id=2301.13848'
 ```
 
 **Response:**
@@ -76,7 +74,7 @@ Converted 32/45 equations (71%)
 Retrieve converted equations:
 
 ```bash
-curl http://localhost:8000/api/arxiv/papers/2301.13848
+curl http://localhost:8080/api/arxiv/papers/2301.13848
 ```
 
 **Response:**
@@ -157,24 +155,6 @@ The Ollama worker is designed to run **independently**, making it perfect for:
 - Cluster processing
 - Distributed equation conversion
 
-### Using the Global Fleet Setup
-
-If you're using the `fleet-ops` global task runner:
-
-```bash
-# From ~/.claude/CLAUDE.md - use `just dispatch` for Ollama agents
-just dispatch arxiv-convert \
-  --agent ollama-implementation \
-  --paper 2301.13848 \
-  --batch-size 100
-```
-
-The worker:
-- Is deterministic (LaTeX → SymPy has clear right/wrong)
-- Has high pass rate (~70% auto-convert)
-- Can safely retry failures
-- Produces JSON output for other tools to consume
-
 ### Manual Batch Processing
 
 Convert a set of papers locally:
@@ -210,8 +190,7 @@ Each paper is independent, so:
 
 ```bash
 # Step 1: Fast extraction (10 sec)
-curl -X POST http://localhost:8000/api/arxiv/extract \
-  -d '{"paper_url_or_id": "2301.13848"}'
+curl -X POST 'http://localhost:8080/api/arxiv/extract?paper_url_or_id=2301.13848'
 
 # Response: 45 equations extracted, cached
 
@@ -219,7 +198,7 @@ curl -X POST http://localhost:8000/api/arxiv/extract \
 python -m math_trace.ollama_arxiv_worker convert 2301.13848 &
 
 # Step 3: Use in UI while conversion runs in background
-# Open http://localhost:8000
+# Open http://localhost:8080
 # → "Paste arXiv URL"
 # → Shows 45 equations (some with converted SymPy, rest "pending")
 

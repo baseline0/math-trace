@@ -6,7 +6,7 @@
 
 This guide is for researchers and mathematicians who want to **use math-trace** to write papers with formula-to-code traceability.
 
-For **contributing** a domain example, see [CONTRIBUTING.md](../CONTRIBUTING.md).
+For **contributing** a domain example, see [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 **Time to first paper: 5 minutes** ⏱️
 
@@ -19,24 +19,18 @@ After following this guide, you'll have:
 - Tests verifying your equations match your code
 - Optional Lean proofs for formal verification
 
-**Key insight**: One edit to `model.py` updates your entire paper automatically.
+**Key insight**: One edit to `src/model.py` updates your entire paper automatically.
 
 ## Prerequisites
 
-- Python 3.11 or later
+- Python 3.13 or later
 - `pip` or `uv` package manager
 - (Optional) Typst compiler for PDF generation: `cargo install typst-cli`
 - (Optional) Lean 4 for formal proofs
 
 ## Installation
 
-### Option A: From PyPI (Recommended)
-
-```bash
-pip install math-trace
-```
-
-### Option B: From Source
+### From Source
 
 ```bash
 git clone https://github.com/baseline0/math-trace.git
@@ -49,19 +43,19 @@ uv sync  # or: pip install -e .
 ```bash
 # Clone the example
 git clone https://github.com/baseline0/math-trace.git
-cd math-trace/examples/membrane-dynamics
+cd math-trace
 
 # Build the paper (requires Typst)
 just paper
 
 # View the result
-open main.pdf
+just view-paper
 ```
 
 You should see a PDF with:
 - Mathematical formula: "Rate law" equation
 - Simulation figure: stochastic trajectories
-- All traced back to `model.py`
+- All traced back to `src/model.py`
 
 ## Adapt to Your Domain (5 minutes)
 
@@ -73,38 +67,30 @@ cp -r membrane-dynamics my-domain
 cd my-domain
 ```
 
-### Step 2: Edit model.py
+### Step 2: Edit src/model.py
 
 This is your **source of truth**. All formulas live here.
 
 ```python
-# model.py
+# src/model.py
 import sympy as sp
-from dataclasses import dataclass
 
-
-@dataclass
-class Formula:
-    name: str
-    expr: sp.Expr
-    description: str
-    source_line: int
-
+from math_trace.formula import Formula
 
 # Your symbols
 k = sp.Symbol("k", positive=True, real=True)
 n = sp.Symbol("n", positive=True, integer=True)
 
 # Your formula
-rate_law = k * sp.binomial(n, 2)
+rate_expr = sp.simplify(k * sp.binomial(n, 2))
+EXPRESSIONS = {"rate": rate_expr}
 
-# Export for paper
+# Export for the paper. source_line is captured from the Formula( call site.
 FORMULAS = {
     "rate": Formula(
-        name="rate_law",
-        expr=rate_law,
+        name="rate",
+        latex=sp.latex(rate_expr),
         description="Reaction rate",
-        source_line=15,  # Where this formula is defined
     )
 }
 ```
@@ -122,23 +108,23 @@ Edit the Typst paper to use your formulas:
 
   The rate follows:
 
-  $ #rate_formula $  // From model.py
+  $ #rate_formula $  // From src/model.py
 ])
 ```
 
-### Step 4: Edit simulate.py
+### Step 4: Edit src/simulate.py
 
 Write code that uses your model:
 
 ```python
-# simulate.py
-from model import FORMULAS
+# src/simulate.py
+from model import EXPRESSIONS
 import numpy as np
 
 
 def compute(k_val, n_val, num_steps=1000):
-    """Simulate using formula from model.py."""
-    rate = k_val * n_val * (n_val - 1) / 2  # MUST match model.py
+    """Simulate using the formula from src/model.py."""
+    rate = k_val * n_val * (n_val - 1) / 2  # MUST match src/model.py
 
     # Your simulation logic
     results = []
@@ -149,7 +135,7 @@ def compute(k_val, n_val, num_steps=1000):
     return results
 ```
 
-**Important**: The formula in `simulate.py` **must exactly match** `model.py`. Use tests to verify this.
+**Important**: The formula in `src/simulate.py` **must exactly match** `src/model.py`. Use tests to verify this.
 
 ### Step 5: Add Tests
 
@@ -158,20 +144,20 @@ Verify your formulas are correct:
 ```python
 # tests/examples/test_my_domain.py
 import pytest
-from examples.my_domain.model import FORMULAS, rate_law
+from src.model import EXPRESSIONS, FORMULAS
 import sympy as sp
 
 
 def test_rate_formula_defined():
     """Check that formula is exported."""
     assert "rate" in FORMULAS
-    assert FORMULAS["rate"].expr is not None
+    assert FORMULAS["rate"].latex
 
 
 def test_rate_increases_with_n():
     """Check mathematical properties."""
     k_val = 2.0
-    formula = FORMULAS["rate"].expr
+    formula = EXPRESSIONS["rate"]
     k, n = sp.symbols("k n", positive=True, integer=True)
 
     # At n=3: rate = 2 * C(3,2) = 2 * 3 = 6
@@ -188,23 +174,19 @@ def test_rate_increases_with_n():
 ### Step 6: Build Your Paper
 
 ```bash
-# Generate formulas (SymPy → Typst)
-just model
-
-# Generate figures (simulation → matplotlib)
-just simulate
-
-# Compile to PDF
-just pdf
-
-# Or do all at once
+# Generate formulas, figures and the PDF in one go
 just paper
+
+# Or run the stages separately:
+just model       # SymPy → JSON
+just formulas    # JSON → Typst
+just simulate    # simulation → matplotlib figures
 ```
 
 View your paper:
 
 ```bash
-open main.pdf
+just view-paper
 ```
 
 ## Optional: Add Formal Proofs
@@ -218,7 +200,7 @@ If you want to prove your theorem formally:
 ```lean
 import Mathlib
 
--- Derived from model.py:15
+-- Derived from src/model.py
 def rate_formula (k : ℝ) (n : ℕ) : ℝ :=
   k * (n * (n - 1) / 2)
 
@@ -237,7 +219,7 @@ Create `lean/formalization.yaml`:
 
 ```yaml
 theorem: rate_is_increasing
-source: model.py:15
+source: src/model.py
 palomar_url: https://palomar-registry.org/...
 ```
 
@@ -274,7 +256,7 @@ In your acknowledgments or references:
 
 If you'd like to contribute your domain example to math-trace:
 
-1. Follow [CONTRIBUTING.md](../CONTRIBUTING.md)
+1. Follow [CONTRIBUTING.md](../../CONTRIBUTING.md)
 2. Open a PR
 3. Your example helps other researchers in your field
 
@@ -282,7 +264,7 @@ If you'd like to contribute your domain example to math-trace:
 
 ### Change a Formula
 
-Edit `model.py`:
+Edit `src/model.py`:
 
 ```python
 # OLD
@@ -301,11 +283,13 @@ just paper  # Everything updates automatically
 ### Add Another Formula
 
 ```python
-# model.py
+# src/model.py
 FORMULAS = {
     "rate": Formula(...),
     "equilibrium": Formula(  # New formula
-        name="equilibrium", expr=your_expression, description="Equilibrium concentration", source_line=30
+        name="equilibrium",
+        latex=sp.latex(equilibrium_expr),
+        description="Equilibrium concentration",
     ),
 }
 ```
@@ -317,18 +301,17 @@ Update `main.typ` to display it, rebuild.
 Check what SymPy is generating:
 
 ```bash
-python model.py  # If you add __main__ section
+just model  # Export the formulas from src/model.py
 ```
 
 Or in Python:
 
 ```python
-from examples.my_domain.model import FORMULAS
+from src.model import FORMULAS
 import sympy as sp
 
 formula = FORMULAS["rate"]
-print(f"Expression: {formula.expr}")
-print(f"LaTeX: {sp.latex(formula.expr)}")
+print(f"LaTeX: {formula.latex}")
 ```
 
 ### Verify Formula ↔ Code Correspondence
@@ -336,10 +319,10 @@ print(f"LaTeX: {sp.latex(formula.expr)}")
 Always match your simulation code to your model:
 
 ```python
-# model.py
+# src/model.py
 rate = k * sp.binomial(n, 2)
 
-# simulate.py
+# src/simulate.py
 # This MUST be mathematically equivalent
 rate = k_val * n_val * (n_val - 1) / 2  # C(n,2) = n*(n-1)/2
 ```
@@ -348,15 +331,15 @@ Write tests to verify:
 
 ```python
 def test_simulation_matches_model():
-    """Formula in code matches model.py."""
+    """Formula in code matches src/model.py."""
     k_val, n_val = 2.0, 5
 
-    # From model.py
-    from model import FORMULAS
+    # From src/model.py
+    from src.model import EXPRESSIONS
 
-    formula_result = FORMULAS["rate"].expr.subs([(sp.Symbol("k"), k_val), (sp.Symbol("n"), n_val)])
+    formula_result = EXPRESSIONS["rate"].subs([(sp.Symbol("k"), k_val), (sp.Symbol("n"), n_val)])
 
-    # From simulate.py
+    # From src/simulate.py
     simulation_result = k_val * n_val * (n_val - 1) / 2
 
     assert formula_result == simulation_result
@@ -370,7 +353,7 @@ Check prerequisites:
 
 ```bash
 # Python version
-python --version  # Should be 3.11+
+python --version  # Should be 3.13+
 
 # Typst installed?
 typst --version
@@ -383,20 +366,20 @@ pip install -e .
 
 Check that:
 
-1. You defined formula in `model.py`
+1. You defined formula in `src/model.py`
 2. You exported it in `FORMULAS` dict
-3. You ran `just model` (generates the .typ file)
+3. You ran `just formulas` (generates the .typ file)
 
 ### "Simulation doesn't match formula"
 
 Verify mathematical equivalence:
 
 ```python
-from examples.my_domain.model import FORMULAS
+from src.model import EXPRESSIONS
 import sympy as sp
 
 # Check derivative, integrals, etc.
-formula = FORMULAS["rate"].expr
+formula = EXPRESSIONS["rate"]
 print(sp.latex(formula))
 
 # Your code should implement this exactly
@@ -407,18 +390,18 @@ print(sp.latex(formula))
 - **Explore examples**: Study `examples/membrane-dynamics/` end-to-end
 - **Read code**: Type hints and docstrings in `src/math_trace/` show all APIs
 - **Formalize**: Add Lean proofs (optional, but encouraged)
-- **Contribute**: Share your domain example ([CONTRIBUTING.md](../CONTRIBUTING.md))
+- **Contribute**: Share your domain example ([CONTRIBUTING.md](../../CONTRIBUTING.md))
 - **Ask questions**: Open a [GitHub Discussion](https://github.com/baseline0/math-trace/discussions)
 
 ## File Organization
 
 ```
 your-paper/
-├── model.py              # SymPy formulas (EDIT THIS)
-├── simulate.py           # Your simulation (EDIT THIS)
+├── src/
+│   ├── model.py          # SymPy formulas (EDIT THIS)
+│   └── simulate.py       # Your simulation (EDIT THIS)
 ├── build_paper.py        # Build orchestration (usually don't touch)
 ├── main.typ              # Typst paper (EDIT THIS)
-├── Justfile              # Build recipes
 ├── generated/            # Auto-generated (DON'T EDIT)
 │   ├── formulas.typ
 │   └── figures/
@@ -432,14 +415,14 @@ your-paper/
 
 ## Key Principles
 
-1. **model.py is source of truth** — All formulas live there
+1. **src/model.py is source of truth** — All formulas live there
 2. **One edit, everything updates** — Change a formula, rebuild paper
 3. **Code matches formulas** — Tests verify correspondence
 4. **Formalization is optional** — Add Lean proofs if you want rigor
-5. **Traceability is automatic** — Formulas automatically link to source lines
+5. **Traceability is automatic** — `source_line` is captured from the `Formula(` call site
 
 ---
 
-**Ready to write your paper?** Start with the 30-second quick start above, then adapt the example to your domain. Questions? Open a discussion on GitHub or read the [CONTRIBUTING guide](../CONTRIBUTING.md).
+**Ready to write your paper?** Start with the 30-second quick start above, then adapt the example to your domain. Questions? Open a discussion on GitHub or read the [CONTRIBUTING guide](../../CONTRIBUTING.md).
 
 Happy researching! 🎓

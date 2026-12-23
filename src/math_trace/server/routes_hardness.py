@@ -1,4 +1,16 @@
-"""Read-only Lean hardness probe endpoints."""
+"""Read-only Lean hardness probe endpoints.
+
+The dashboard and JSON endpoints read a `lean-hardness-probe` checkout
+(`reports/summary.json`, `reports/attempts/*.jsonl`) without modifying it.
+
+## Specification Map
+
+| Rule or Invariant | Authority | Enforcement |
+|---|---|---|
+| The dashboard is `/hardness` (HTML); the JSON endpoints are `/api/hardness/summary`, `/api/hardness/cases/{case_id}`, `/api/hardness/attempts`, `/api/hardness/attempts/{case_id}` | hardness dashboard contract | `router`; `tests/unit/test_server_hardness.py::test_hardness_summary_endpoint_returns_case_data`, `test_hardness_dashboard_renders` |
+| An unknown case and a missing report each return 404 with a JSON detail | hardness dashboard contract | `hardness_report_or_404`; `tests/unit/test_server_hardness.py::test_hardness_case_endpoint_returns_404_for_unknown_case`, `test_hardness_dashboard_returns_json_404_for_missing_report` |
+| The probe root comes from an explicit argument, then `LEAN_HARDNESS_PROBE_ROOT` | probe-root resolution | `resolve_probe_root`; `tests/unit/test_hardness_reports.py::test_resolve_probe_root_uses_explicit_argument`, `test_resolve_probe_root_uses_environment` |
+"""
 
 from __future__ import annotations
 

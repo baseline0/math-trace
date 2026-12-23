@@ -13,7 +13,7 @@ Run math-trace with Docker Compose for a complete, reproducible environment.
 docker compose up -d
 
 # Open in browser
-open http://localhost:8000
+open http://localhost:8080
 
 # View logs
 docker compose logs -f math-trace
@@ -37,7 +37,7 @@ docker compose exec math-trace python -m math_trace.ollama_arxiv_worker convert 
 ## Components
 
 ### `math-trace` (FastAPI Server)
-- **Port:** 8000
+- **Port:** 8080
 - **Endpoints:**
   - `GET /` — Interactive dashboard with formula browser
   - `POST /api/arxiv/extract` — Download and extract paper equations
@@ -53,7 +53,7 @@ docker compose exec math-trace python -m math_trace.ollama_arxiv_worker convert 
 
 ## Volumes
 
-- **`math-trace-cache`**: Stores cached papers at `~/.math-trace/arxiv-cache/`
+- **`math-trace-cache`**: the persisted cache volume (mounted at `/data/.math-trace` in the container); the code's cache directory is `~/.math-trace/arxiv-cache/` under the container home
 - **`ollama-models`**: Stores downloaded LLM models
 
 Access cached papers:
@@ -70,14 +70,12 @@ docker compose exec math-trace ls -la ~/.math-trace/arxiv-cache/papers/
 docker compose up
 
 # Terminal 2: Call extraction endpoint
-curl -X POST http://localhost:8000/api/arxiv/extract \
-  -H "Content-Type: application/json" \
-  -d '{"paper_url_or_id": "2301.13848"}'
+curl -X POST 'http://localhost:8080/api/arxiv/extract?paper_url_or_id=2301.13848'
 
 # Response: 45 equations cached, ready to use
 
 # Terminal 3: Open UI and browse
-# http://localhost:8000 → Click "Cached Papers" → Select equations → Compose presentation
+# http://localhost:8080 → Click "Cached Papers" → Select equations → Compose presentation
 ```
 
 ### 2. Batch Convert Equations (with Ollama)
@@ -90,8 +88,7 @@ docker compose --profile dev up -d
 docker compose exec ollama ollama pull mistral
 
 # Extract paper
-curl -X POST http://localhost:8000/api/arxiv/extract \
-  -d '{"paper_url_or_id": "2301.13848"}'
+curl -X POST 'http://localhost:8080/api/arxiv/extract?paper_url_or_id=2301.13848'
 
 # Convert equations asynchronously
 docker compose exec math-trace python -m math_trace.ollama_arxiv_worker convert 2301.13848
@@ -119,7 +116,7 @@ docker compose exec math-trace python -m math_trace.formula_browser list-local-m
 Change port in `compose.yaml`:
 ```yaml
 ports:
-  - "0.0.0.0:8000:8000"  # Listen on all interfaces
+  - "0.0.0.0:8080:8080"  # Listen on all interfaces
 ```
 
 ### Enable GPU for Ollama
@@ -150,16 +147,14 @@ environment:
 
 ## Troubleshooting
 
-### Port 8000 already in use
+### Port 8080 already in use
 
 ```bash
-# Find what's using port 8000
-lsof -i :8000
-
-# Use different port
-docker compose up -e "FASTAPI_PORT=8001"
-# Then visit http://localhost:8001
+# Find what's using port 8080
+lsof -i :8080
 ```
+
+Change the published port in `compose.yaml` (for example `"8081:8080"`), then visit http://localhost:8081.
 
 ### Ollama out of memory
 
@@ -180,7 +175,7 @@ services:
 
 Ensure volumes are mounted:
 ```bash
-docker compose exec math-trace ls -la /root/.math-trace/
+docker compose exec math-trace ls -la ~/.math-trace/
 # Should show: arxiv-cache/
 ```
 
