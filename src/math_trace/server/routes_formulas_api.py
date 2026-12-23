@@ -62,10 +62,16 @@ async def get_preview(paper_id: str, formula_id: str):
         if not data:
             raise HTTPException(status_code=404, detail=f"Paper {paper_id} not found")
 
-        idx = int(formula_id[2:]) if formula_id.startswith("eq") else int(formula_id)
+        # Only the formula_id parse maps to 400. A ValueError from the loader
+        # (for example corrupt cache JSON) must stay an unexpected 500.
+        try:
+            idx = int(formula_id[2:]) if formula_id.startswith("eq") else int(formula_id)
+        except ValueError as e:
+            raise HTTPException(status_code=400, detail="Invalid formula ID") from e
+
         equations = data.get("equations", [])
 
-        if idx >= len(equations):
+        if idx < 0 or idx >= len(equations):
             raise HTTPException(status_code=404, detail=f"Formula {formula_id} not found")
 
         eq = equations[idx]
@@ -77,8 +83,6 @@ async def get_preview(paper_id: str, formula_id: str):
         raise
     except FileNotFoundError as e:
         raise HTTPException(status_code=404, detail=f"Paper {paper_id} not found") from e
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail="Invalid formula ID") from e
     except Exception as e:
         logger.error(f"Error getting preview: {e}")
         raise HTTPException(status_code=500, detail=str(e)) from e

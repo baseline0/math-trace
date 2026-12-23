@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 
 import pytest
 from fastapi import HTTPException
@@ -56,6 +57,7 @@ def test_get_formulas_file_not_found_maps_to_404(monkeypatch):
         asyncio.run(routes_formulas_api.get_formulas("missing"))
 
     assert exc.value.status_code == 404
+    assert exc.value.detail == "Formulas not found for missing"
 
 
 def test_get_preview_returns_latex(monkeypatch):
@@ -81,6 +83,7 @@ def test_get_preview_invalid_id_returns_400(monkeypatch):
         asyncio.run(routes_formulas_api.get_preview("2609.21904", "bad"))
 
     assert exc.value.status_code == 400
+    assert exc.value.detail == "Invalid formula ID"
 
 
 def test_get_preview_out_of_range_returns_404(monkeypatch):
@@ -94,6 +97,23 @@ def test_get_preview_out_of_range_returns_404(monkeypatch):
         asyncio.run(routes_formulas_api.get_preview("2609.21904", "eq2"))
 
     assert exc.value.status_code == 404
+    assert exc.value.detail == "Formula eq2 not found"
+
+
+@pytest.mark.parametrize("formula_id", ["eq-1", "-1"])
+def test_get_preview_negative_index_returns_404(monkeypatch, formula_id):
+    """A negative index must not wrap around to the last equation with a 200."""
+    monkeypatch.setattr(
+        routes_formulas_api,
+        "_load_extracted_paper",
+        lambda paper_id: {"equations": [{"latex": "first"}, {"latex": "last"}]},
+    )
+
+    with pytest.raises(HTTPException) as exc:
+        asyncio.run(routes_formulas_api.get_preview("2609.21904", formula_id))
+
+    assert exc.value.status_code == 404
+    assert exc.value.detail == f"Formula {formula_id} not found"
 
 
 def test_browse_arxiv_papers_renders_fragment(monkeypatch):
@@ -121,7 +141,10 @@ def test_browse_arxiv_papers_empty(monkeypatch):
 
     resp = asyncio.run(routes_formulas_browser.browse_arxiv_papers())
 
-    assert "No cached papers found" in bytes(resp.body).decode()
+    assert resp.status_code == 200
+    assert bytes(resp.body).decode() == (
+        '<p style="color: #999;">No cached papers found. Use POST /api/arxiv/extract to download one.</p>'
+    )
 
 
 def test_browse_local_models_renders_fragment(monkeypatch):
@@ -132,6 +155,7 @@ def test_browse_local_models_renders_fragment(monkeypatch):
 
     resp = asyncio.run(routes_formulas_browser.browse_local_models())
 
+    assert resp.status_code == 200
     body = bytes(resp.body).decode()
     assert "examples/sir/src/model.py" in body
     assert "2 formulas" in body
@@ -149,6 +173,7 @@ def test_get_arxiv_equations_renders_buttons(monkeypatch):
 
     resp = asyncio.run(routes_formulas_browser.get_arxiv_equations("2609.21904"))
 
+    assert resp.status_code == 200
     body = bytes(resp.body).decode()
     assert "window.insertFormula" in body
     assert "x+y" in body
@@ -162,7 +187,8 @@ def test_get_local_model_formulas_error_renders_message(monkeypatch):
 
     resp = asyncio.run(routes_formulas_browser.get_local_model_formulas("bad.py"))
 
-    assert "Unable to load formulas from this file." in bytes(resp.body).decode()
+    assert resp.status_code == 200
+    assert bytes(resp.body).decode() == '<p style="color: #d32f2f;">Unable to load formulas from this file.</p>'
 
 
 def test_get_local_model_formulas_renders_formulas(monkeypatch):
@@ -173,6 +199,7 @@ def test_get_local_model_formulas_renders_formulas(monkeypatch):
 
     resp = asyncio.run(routes_formulas_browser.get_local_model_formulas("model.py"))
 
+    assert resp.status_code == 200
     body = bytes(resp.body).decode()
     assert "f1" in body
     assert "E=mc^2" in body
@@ -204,6 +231,21 @@ def test_get_preview_unexpected_error_maps_to_500(monkeypatch):
     assert exc.value.detail == "boom"
 
 
+def test_get_preview_loader_value_error_maps_to_500(monkeypatch):
+    """A ValueError from the loader is a server fault, not an invalid formula ID."""
+
+    def _corrupt(_paper_id):
+        raise json.JSONDecodeError("Expecting value", "{", 0)
+
+    monkeypatch.setattr(routes_formulas_api, "_load_extracted_paper", _corrupt)
+
+    with pytest.raises(HTTPException) as exc:
+        asyncio.run(routes_formulas_api.get_preview("x", "eq0"))
+
+    assert exc.value.status_code == 500
+    assert exc.value.detail.startswith("Expecting value")
+
+
 def test_browse_arxiv_papers_error_renders_fragment(monkeypatch):
     def _boom(limit=20):
         raise RuntimeError("boom")
@@ -212,7 +254,8 @@ def test_browse_arxiv_papers_error_renders_fragment(monkeypatch):
 
     resp = asyncio.run(routes_formulas_browser.browse_arxiv_papers())
 
-    assert "Unable to load papers. Please try again." in bytes(resp.body).decode()
+    assert resp.status_code == 200
+    assert bytes(resp.body).decode() == '<p style="color: #999;">Unable to load papers. Please try again.</p>'
 
 
 def test_browse_local_models_empty_renders_message(monkeypatch):
@@ -220,7 +263,10 @@ def test_browse_local_models_empty_renders_message(monkeypatch):
 
     resp = asyncio.run(routes_formulas_browser.browse_local_models())
 
-    assert "No model.py files found matching pattern." in bytes(resp.body).decode()
+    assert resp.status_code == 200
+    assert bytes(resp.body).decode() == (
+        '<p style="color: #999;">No model.py files found matching pattern. Try exploring examples/*/src/model.py</p>'
+    )
 
 
 def test_browse_local_models_error_renders_fragment(monkeypatch):
@@ -231,7 +277,8 @@ def test_browse_local_models_error_renders_fragment(monkeypatch):
 
     resp = asyncio.run(routes_formulas_browser.browse_local_models())
 
-    assert "Unable to load models. Please try again." in bytes(resp.body).decode()
+    assert resp.status_code == 200
+    assert bytes(resp.body).decode() == '<p style="color: #999;">Unable to load models. Please try again.</p>'
 
 
 def test_get_arxiv_equations_error_renders_fragment(monkeypatch):
@@ -242,7 +289,8 @@ def test_get_arxiv_equations_error_renders_fragment(monkeypatch):
 
     resp = asyncio.run(routes_formulas_browser.get_arxiv_equations("x"))
 
-    assert "Unable to load equations. Please try again." in bytes(resp.body).decode()
+    assert resp.status_code == 200
+    assert bytes(resp.body).decode() == '<p style="color: #d32f2f;">Unable to load equations. Please try again.</p>'
 
 
 def test_get_local_model_formulas_exception_renders_fragment(monkeypatch):
@@ -253,7 +301,8 @@ def test_get_local_model_formulas_exception_renders_fragment(monkeypatch):
 
     resp = asyncio.run(routes_formulas_browser.get_local_model_formulas("bad.py"))
 
-    assert "Unable to load formulas from this file." in bytes(resp.body).decode()
+    assert resp.status_code == 200
+    assert bytes(resp.body).decode() == '<p style="color: #d32f2f;">Unable to load formulas from this file.</p>'
 
 
 def test_get_formulas_http_exception_from_loader_propagates(monkeypatch):
