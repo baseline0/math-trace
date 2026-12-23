@@ -40,8 +40,9 @@ Each domain example has:
 
 ```
 examples/your-domain/
-├── model.py              # SymPy formulas (SOURCE OF TRUTH)
-├── simulate.py           # Simulation logic (uses model.py)
+├── src/
+│   ├── model.py          # SymPy formulas (SOURCE OF TRUTH)
+│   └── simulate.py       # Simulation logic (uses model.py)
 ├── build_paper.py        # Build orchestration
 ├── main.typ              # Typst paper template
 ├── generated/            # Auto-generated (ignore in git)
@@ -55,7 +56,7 @@ examples/your-domain/
 
 ### 4. Write Your Model
 
-`model.py` contains **all formulas** (source of truth):
+`src/model.py` contains **all formulas** (source of truth):
 
 ```python
 import sympy as sp
@@ -87,7 +88,7 @@ FORMULAS = {
 
 ### 5. Write Your Simulation
 
-`simulate.py` **must use the exact formulas from model.py**:
+`src/simulate.py` **must use the exact formulas from model.py**:
 
 ```python
 # simulate.py
@@ -124,7 +125,7 @@ Create `tests/examples/test_your_domain.py`:
 ```python
 def test_model_export():
     """Verify model formulas export correctly."""
-    from examples.your_domain.model import FORMULAS
+    from examples.your_domain.src.model import FORMULAS
 
     assert "kinetic" in FORMULAS
     assert FORMULAS["kinetic"].expr is not None
@@ -264,7 +265,7 @@ Once approved, a maintainer will merge your PR.
 ### Where to Learn
 
 - [README.md](README.md) — Overview and quick start
-- [docs/getting-started-external.md](docs/getting-started-external.md) — User guide
+- [docs/guides/getting-started-external.md](docs/guides/getting-started-external.md) — User guide
 - [examples/membrane-dynamics/](examples/membrane-dynamics/) — Complete working example
 - [docs/adr/](docs/adr/) — Architecture decisions
 - Tests in `tests/` — Usage patterns

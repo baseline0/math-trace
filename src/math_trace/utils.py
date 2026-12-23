@@ -2,7 +2,7 @@
 
 Centralizes common operations to avoid duplication:
 - Path handling (cache directories, file creation)
-- JSON/YAML serialization with proper error handling
+- JSON serialization with proper error handling
 - Safe imports with fallbacks
 """
 

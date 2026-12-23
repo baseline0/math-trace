@@ -32,6 +32,8 @@ from .registry import Reference
 
 @dataclass(frozen=True)
 class StepResult:
+    """One executed build step: its argv, exit code, and wall time."""
+
     argv: tuple[str, ...]
     returncode: int
     seconds: float
@@ -48,6 +50,8 @@ class ExpectedHashes:
 
 @dataclass
 class Report:
+    """Everything one reference-check run observed, plus the failures it concluded; written as the JSON report."""
+
     reference: str
     source_revision: str
     tag: str | None
@@ -67,10 +71,12 @@ class Report:
 
     @property
     def result(self) -> str:
+        """`pass` when no check failed, `fail` otherwise."""
         return "pass" if not self.failures else "fail"
 
 
 def file_sha256(path: Path) -> str:
+    """Hex SHA-256 of the file's bytes."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
@@ -86,6 +92,7 @@ def hash_files(directory: Path, patterns: tuple[str, ...]) -> dict[str, str]:
 
 
 def missing_required(reference: Reference, repo: Path) -> list[str]:
+    """The required files that are absent under the reference's directory, in declaration order."""
     base = repo / reference.directory
     return [name for name in reference.required if not (base / name).is_file()]
 
@@ -143,6 +150,7 @@ def lock_sha256(repo: Path) -> str:
 
 
 def load_expected(path: Path) -> ExpectedHashes:
+    """Read a recorded expected-hashes JSON file; a missing field is an error."""
     data = json.loads(path.read_text(encoding="utf-8"))
     return ExpectedHashes(
         python=str(data["python"]),
@@ -204,6 +212,7 @@ def provenance(repo: Path) -> tuple[str, str | None, bool]:
 
 
 def run_step(argv: tuple[str, ...], cwd: Path, *, runner=subprocess.run) -> StepResult:
+    """Run one build step through `runner` and time it."""
     started = time.monotonic()
     done = runner(list(argv), cwd=cwd, capture_output=True, text=True, check=False, env=_clean_env())
     return StepResult(argv=argv, returncode=done.returncode, seconds=round(time.monotonic() - started, 1))

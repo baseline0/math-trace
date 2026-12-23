@@ -173,15 +173,15 @@ def test_rate_increases_with_n():
 
 ### Step 6: Build Your Paper
 
+From inside your copied example (`examples/my-domain`), run its own build script:
+
 ```bash
 # Generate formulas, figures and the PDF in one go
-just paper
-
-# Or run the stages separately:
-just model       # SymPy → JSON
-just formulas    # JSON → Typst
-just simulate    # simulation → matplotlib figures
+uv run python build_paper.py
 ```
+
+The repo-level `just paper` recipe is wired to `examples/membrane-dynamics`, so it keeps building
+that example after you copy it. Use it only when you work on the original example from the repo root.
 
 View your paper:
 

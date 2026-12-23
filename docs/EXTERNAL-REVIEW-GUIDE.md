@@ -66,7 +66,7 @@ On success the last line names the report. On failure the command prints one lin
 
 ### 4. Read the report
 
-Open `examples/sidorenko-turan/generated/reference-report.json`. Its `result` field is `pass` or `fail`, and `failures` lists each reason. The possible reasons are: missing required files, a build step that exited non-zero, failing contract tests, no outputs, outputs that differ between two builds, and a mismatch with the recorded hashes.
+Open `examples/sidorenko-turan/generated/reference-report.json`. Its `result` field is `pass` or `fail`, and `failures` lists each reason. The possible reasons are: missing required files, a build step that exited non-zero, failing contract tests, no outputs, outputs that differ between two builds, an expected-hashes file that is missing or unreadable, a mismatch with the recorded hashes (including a changed Python version or `uv.lock` hash).
 
 ### 5. Sign off
 

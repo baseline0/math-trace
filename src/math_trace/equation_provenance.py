@@ -133,6 +133,7 @@ def export_equation_provenance(
 
 
 def main() -> None:
+    """Write the provenance artifact and print how many equations it covers."""
     payload = export_equation_provenance()
     PROVENANCE_PATH.parent.mkdir(parents=True, exist_ok=True)
     PROVENANCE_PATH.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

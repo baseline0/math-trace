@@ -24,18 +24,18 @@ implementation while keeping the rest of the pipeline unchanged.
   - All formulas are SymPy expressions
   - Exported as LaTeX via sp.latex()
 
-- **Export Layer:** Regex-based LaTeX→Typst conversion (see exporters.py)
+- **Export Layer:** Regex-based LaTeX→Typst conversion (see generators/)
   - Converts LaTeX syntax to Typst syntax
   - Plugin-based for future alternatives
 
 - **Publishing Layer:** Typst compiler (see publishers.py)
-  - Currently uses Typst for PDF generation
-  - Fallback to pdflatex available
+  - `tool-publish` is the renderer; `TypstPublisher` is a deprecated compatibility wrapper
+  - Fallback to pdflatex available (`LatexPublisher`)
 
 ## To Swap Libraries (e.g., SymPy → MathBox)
 
 1. Implement a new Formula subclass that matches this interface
-2. Update examples/*/model.py to use the new class
+2. Update examples/*/src/model.py to use the new class
 3. Rest of pipeline unchanged (still exports LaTeX)
 
 Example:
@@ -45,7 +45,7 @@ Example:
             self.latex = expr.to_latex()  # Provide LaTeX for downstream
 
 See Also:
-    - generators.py: SymPyToTypst (swap if Typst syntax changes)
+    - generators/: SymPyToTypst (swap if Typst syntax changes)
     - publishers.py: Publisher interface (swap if Typst becomes unmaintained)
     - examples/*/build_paper.py: Orchestration (unchanged when swapping)
 """

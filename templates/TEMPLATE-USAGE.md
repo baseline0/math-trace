@@ -12,8 +12,8 @@ Templates are complete, working examples organized by scientific domain:
 
 Each template includes:
 
-1. **model.py** — Define formulas using SymPy (source of truth)
-2. **simulate.py** — Run simulations and generate data
+1. **src/model.py** — Define formulas using SymPy (source of truth)
+2. **src/simulate.py** — Run simulations and generate data
 3. **build_paper.py** — Build pipeline (formulas → figures → PDF)
 4. **main.typ** — Publication-quality paper template
 5. **README.md** — Domain-specific customization guide
@@ -29,7 +29,7 @@ cd templates/simple-physics  # or biochemistry/
 ### 2. Run the Build
 
 ```bash
-python build_paper.py
+uv run python build_paper.py
 ```
 
 You'll get:
@@ -41,8 +41,8 @@ You'll get:
 
 Edit these files for your research:
 
-- **model.py** — Replace example equations with YOUR formulas
-- **simulate.py** — Replace example simulation with YOUR physics
+- **src/model.py** — Replace example equations with YOUR formulas
+- **src/simulate.py** — Replace example simulation with YOUR physics
 - **main.typ** — Update narrative, figures, and conclusions
 - **README.md** — Document your domain-specific parameters
 
@@ -58,7 +58,7 @@ cp -r simple-physics ../my-optical-physics
 cd ../my-optical-physics
 ```
 
-#### Step 2: Update model.py
+#### Step 2: Update src/model.py
 
 Replace harmonic oscillator formulas with your domain:
 
@@ -77,7 +77,7 @@ def export_formulas() -> dict:
     return formulas
 ```
 
-#### Step 3: Update simulate.py
+#### Step 3: Update src/simulate.py
 
 Replace the oscillator simulation with your physics:
 
@@ -105,10 +105,10 @@ Edit the paper to describe YOUR research:
 #### Step 5: Build & Publish
 
 ```bash
-python build_paper.py
+uv run python build_paper.py
 
 # Commit to git
-git add model.py simulate.py main.typ generated/
+git add src/model.py src/simulate.py main.typ generated/
 git commit -m "My optical physics paper"
 ```
 
@@ -150,7 +150,7 @@ In `build_paper.py`, add Palomar linking:
 
 ```python
 # Link to Lean formalization
-palomar_url = "https://palomar.ridge.ai/my-theorem"
+palomar_url = "https://palomar-registry.org/my-theorem"
 print(f"📋 Formal proof: {palomar_url}")
 ```
 
@@ -206,7 +206,7 @@ Your repo now has:
 When ready for publication:
 
 1. Ensure all formulas, figures, and code are committed
-2. Generate final PDF: `python build_paper.py` + install Typst if needed
+2. Generate final PDF: `uv run python build_paper.py` + install Typst if needed
 3. Add bibliography to main.typ:
 
 ```typst
@@ -232,7 +232,7 @@ mkdir -p templates/your-domain
 Use any existing template as a base:
 
 ```bash
-cp templates/simple-physics/{model.py,simulate.py,build_paper.py,main.typ} templates/your-domain/
+cp -r templates/simple-physics/{src,build_paper.py,main.typ} templates/your-domain/
 ```
 
 ### 3. Customize
@@ -263,9 +263,9 @@ EOF
 
 ```bash
 cd templates/your-domain
-python model.py
-python simulate.py
-python build_paper.py
+uv run python src/model.py
+uv run python src/simulate.py
+uv run python build_paper.py
 ```
 
 Verify all files are generated without errors.
@@ -289,39 +289,43 @@ math-trace/
 ├── README.md                   # Main project README
 ├── CONTRIBUTING.md             # Contribution guidelines
 ├── pyproject.toml              # Python package config
-├── Justfile                    # Build recipes
+├── justfile                    # Build recipes
 │
 ├── src/math_trace/             # Python library
-│   ├── __init__.py
-│   ├── sympy_to_typst.py       # LaTeX → Typst conversion
-│   └── typst_env.py            # Typst environment builder
+│   ├── __init__.py             # Public API exports
+│   ├── generators/             # SymPy/LaTeX → Typst conversion
+│   │   ├── sympy_typst.py
+│   │   └── typst_env.py
+│   └── ...                     # services, formula_records, reference_check, server, ...
 │
-├── examples/                   # Complete example
-│   └── membrane-dynamics/      # Stochastic P-systems example
-│       ├── model.py            # SymPy formulas
-│       ├── simulate.py         # Simulation code
-│       ├── build_paper.py      # Build pipeline
-│       ├── main.typ            # Paper template
-│       └── lean/               # Lean 4 formalization (optional)
+├── examples/                   # Complete examples
+│   ├── membrane-dynamics/      # Stochastic P-systems example
+│   │   ├── src/
+│   │   │   ├── model.py        # SymPy formulas
+│   │   │   └── simulate.py     # Simulation code
+│   │   ├── build_paper.py      # Build pipeline
+│   │   ├── main.typ            # Paper template
+│   │   └── lean/               # Lean 4 formalization (optional)
+│   ├── epidemiology-sir/       # Secondary registered reference
+│   └── sidorenko-turan/        # Flagship registered reference
 │
 ├── templates/                  # Fork-friendly templates
 │   ├── TEMPLATE-USAGE.md       # This file
 │   ├── simple-physics/         # Template: Classical mechanics
-│   │   ├── model.py
-│   │   ├── simulate.py
+│   │   ├── src/
+│   │   │   ├── model.py
+│   │   │   └── simulate.py
 │   │   ├── build_paper.py
 │   │   ├── main.typ
 │   │   └── README.md
-│   └── biochemistry/           # Template: Enzyme kinetics
-│       ├── model.py
-│       ├── simulate.py
-│       ├── build_paper.py
-│       ├── main.typ
-│       └── README.md
+│   ├── biochemistry/           # Template: Enzyme kinetics
+│   └── ...                     # epidemiology, control-systems, gnns, quantum-systems, thermodynamics
 │
 └── tests/                      # Tests for library + examples
-    ├── test_model_export.py
-    └── integration/
+    ├── unit/                   # Unit tests
+    ├── integration/            # Integration tests
+    ├── contract/               # Sibling-repo schema contracts
+    └── e2e/                    # End-to-end tests
 ```
 
 ## Troubleshooting
@@ -333,7 +337,7 @@ math-trace/
 **"ImportError: No module named 'sympy'"**
 ```bash
 cd ../..  # Go to math-trace root
-uv add sympy matplotlib numpy
+uv sync   # install the dependencies declared in pyproject.toml
 ```
 
 **PDF not generating (Typst error)**

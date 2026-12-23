@@ -8,17 +8,19 @@ we can swap publishers without affecting the pipeline.
 
 ## Design Principle: Graceful Degradation
 
-Currently uses Typst for PDF generation. If Typst becomes unmaintained or its
-development stalls, we have a fallback: pdflatex/XeLaTeX.
+Typst is the typesetting path; `tool-publish` is the current renderer and the
+`TypstPublisher` here is a deprecated compatibility wrapper. If Typst becomes
+unmaintained or its development stalls, we have a fallback: pdflatex/XeLaTeX.
 
 **Migration Path:** If Typst stops being maintained:
-1. Implement LatexPublisher using pdflatex
+1. Use the already-implemented LatexPublisher (pdflatex)
 2. Change one line: publisher = LatexPublisher()
-3. Paper still builds (just using different compiler)
+3. Paper still builds (just using a different compiler)
 
 ## Implementations
 
-- **TypstPublisher:** Uses Typst compiler (current default)
+- **TypstPublisher:** Uses the Typst compiler (deprecated: construct it only for
+  backward compatibility; use `tool-publish render-typst` as the renderer)
   - Excellent math typesetting
   - Modern, actively maintained
 
@@ -29,7 +31,7 @@ development stalls, we have a fallback: pdflatex/XeLaTeX.
 ## To Add a New Publisher
 
 1. Subclass Publisher
-2. Implement compile(tex_file: Path) -> bytes
+2. Implement compile(source_file: Path) -> bytes
 3. Update build_paper.py to use the new publisher
 
 Example:

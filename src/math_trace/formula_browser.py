@@ -1,6 +1,6 @@
 """Browse and select formulas from cached papers and local models.
 
-Typer CLI commands that are auto-generated as FastAPI endpoints.
+Typer CLI commands that the FastAPI server routes expose.
 Provides unified interface for formula discovery.
 """
 

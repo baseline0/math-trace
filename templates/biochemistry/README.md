@@ -4,8 +4,8 @@ A fork-friendly template for publishing biochemistry papers with formula-to-code
 
 ## What's Included
 
-- **model.py** — Define biochemistry formulas using SymPy
-- **simulate.py** — Simulate enzyme kinetics and generate data
+- **src/model.py** — Define biochemistry formulas using SymPy
+- **src/simulate.py** — Simulate enzyme kinetics and generate data
 - **build_paper.py** — Build pipeline (formulas → figures → PDF)
 - **main.typ** — Publication-quality paper template (Typst)
 - **generated/** — Output directory (formulas, figures, PDF)
@@ -14,18 +14,18 @@ A fork-friendly template for publishing biochemistry papers with formula-to-code
 
 ```bash
 # 1. Export formulas to Typst
-python model.py
+uv run python src/model.py
 
 # 2. Run simulation and generate figures
-python simulate.py
+uv run python src/simulate.py
 
 # 3. Build complete paper (all steps)
-python build_paper.py
+uv run python build_paper.py
 ```
 
 ## How to Adapt This Template
 
-### Step 1: Edit `model.py`
+### Step 1: Edit `src/model.py`
 
 Define your own biochemistry equations (receptor binding, kinetics, thermodynamics):
 
@@ -43,7 +43,7 @@ def export_formulas() -> dict:
     return formulas
 ```
 
-### Step 2: Edit `simulate.py`
+### Step 2: Edit `src/simulate.py`
 
 Implement your biochemical simulation:
 
@@ -60,7 +60,7 @@ Update the paper narrative, include your formulas and figures.
 ### Step 4: Build
 
 ```bash
-python build_paper.py
+uv run python build_paper.py
 ```
 
 ## Example: Michaelis-Menten Enzyme Kinetics
@@ -105,11 +105,12 @@ Biochemistry has many fascinating systems you can model:
 
 ```
 templates/biochemistry/
-├── model.py                      ← Edit: your biochemistry formulas
-├── simulate.py                   ← Edit: your simulation code
+├── src/
+│   ├── model.py                  ← Edit: your biochemistry formulas
+│   └── simulate.py               ← Edit: your simulation code
 ├── main.typ                      ← Edit: your paper narrative
 ├── build_paper.py                ← Build pipeline (run once)
-├── equations.json   ← Auto-generated from model.py
+├── equations.json   ← Auto-generated from src/model.py
 ├── generated/
 │   ├── formulas.typ              ← Auto-generated Typst definitions
 │   └── figures/
@@ -122,21 +123,21 @@ templates/biochemistry/
 **"No module named 'sympy'"**
 ```bash
 cd ../..
-uv add sympy matplotlib numpy
+uv sync
 ```
 
 **Simulation doesn't run**
 ```bash
-# Test simulate.py directly
-python simulate.py
+# Test src/simulate.py directly
+uv run python src/simulate.py
 
 # If that fails, check imports
-python -c "import numpy; import matplotlib; print('OK')"
+uv run python -c "import numpy; import matplotlib; print('OK')"
 ```
 
 **Figures not generating**
 - Ensure `generated/figures/` directory exists: `mkdir -p generated/figures`
-- Check that `simulate.py` runs without errors
+- Check that `src/simulate.py` runs without errors
 
 **"Typst not found"**
 ```bash
@@ -147,10 +148,10 @@ just install-typst
 ## Next Steps
 
 1. Fork this directory: `cp -r templates/biochemistry ../my-kinetics-paper`
-2. Edit model.py with your enzyme equations
-3. Edit simulate.py with your kinetics simulation
+2. Edit src/model.py with your enzyme equations
+3. Edit src/simulate.py with your kinetics simulation
 4. Edit main.typ with your paper narrative
-5. Run `python build_paper.py`
+5. Run `uv run python build_paper.py`
 6. Commit and share your reproducible research!
 
 ## References

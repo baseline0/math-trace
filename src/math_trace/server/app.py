@@ -12,6 +12,7 @@ from .ui_templates import DASHBOARD_HTML
 
 
 def create_app() -> FastAPI:
+    """Build the FastAPI app: health checks, the dashboard, and the arXiv, formula, and hardness routers."""
     app = FastAPI(
         title="math-trace Slide Editor",
         description="Interactive slide development with live formula preview",

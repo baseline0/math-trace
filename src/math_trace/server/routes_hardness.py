@@ -27,6 +27,7 @@ router = APIRouter()
 
 
 def hardness_report_or_404(root: str | None = None) -> HardnessReport:
+    """Load the probe report, or raise a 404 with the loader's message when it cannot be read."""
     resolved = resolve_probe_root(root)
     try:
         return load_hardness(resolved)

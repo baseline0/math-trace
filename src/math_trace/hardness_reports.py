@@ -30,6 +30,8 @@ __all__ = [
 
 @dataclass(frozen=True)
 class HardnessAttempt:
+    """One recorded attempt from the probe's attempts JSONL: target, outcome, and proof-search telemetry."""
+
     case_id: str
     target_name: str
     script: str
@@ -50,6 +52,8 @@ class HardnessAttempt:
 
 @dataclass(frozen=True)
 class HardnessCase:
+    """One probe case: its targets, aggregate proof-search metrics, and the attempts that produced them."""
+
     case_id: str
     lean_files: int
     stubs: int
@@ -66,21 +70,26 @@ class HardnessCase:
 
     @property
     def attempt_count(self) -> int:
+        """How many attempts this case recorded."""
         return len(self.attempt_records)
 
     @property
     def friction_mix(self) -> str:
+        """The friction counts as a stable `kind:count, ...` string for display."""
         return ", ".join(f"{kind}:{count}" for kind, count in sorted(self.frictions.items()))
 
 
 @dataclass(frozen=True)
 class HardnessReport:
+    """Everything read from one probe checkout: its root, the cases, and the totals shown by the dashboard."""
+
     root: Path
     cases: tuple[HardnessCase, ...]
     total_stubs: int
     total_telemetry_records: int
 
     def to_dict(self) -> dict[str, Any]:
+        """The JSON payload the API returns: camelCase keys, cases serialized as plain dicts."""
         return {
             "probeRoot": str(self.root),
             "totalStubs": self.total_stubs,

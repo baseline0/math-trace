@@ -240,7 +240,7 @@ Both references satisfy the semantic minimum through **domain-specific implement
 - **Validation artifacts**: Scenario JSON files with parameter sets and expected outputs
 - **Equation storage**: `equations.json` (machine-readable export from model.py)
 - **Test framework**: 17 pytest contract tests grouped by risk category
-- **Documentation**: `README.md`, `paper.typ` (Typst paper), `PARAMETERS.md`
+- **Documentation**: `README.md`, `main.typ` (Typst paper), `PARAMETERS.md`
 - **Assumptions**: Embedded in paper narrative and test docstrings
 
 ### Quantum: Test-Centric Approach

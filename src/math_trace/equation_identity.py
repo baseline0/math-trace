@@ -46,6 +46,7 @@ class EquationId:
         line: int | None = None,
         commit: str | None = None,
     ) -> EquationId:
+        """Build the identity of `expr`, hashing the expression itself rather than its source text."""
         return cls(name, expr_hash(expr), source_file, function, line, commit)
 
     def matches(self, expr: sp.Basic | str) -> bool:

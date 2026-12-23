@@ -47,12 +47,14 @@ class FormulaRecord:
     schema_version: int = 1
 
     def to_dict(self) -> dict[str, Any]:
+        """JSON-ready mapping: `concept_tags` becomes a list, the rest is the dataclass fields."""
         data = asdict(self)
         data["concept_tags"] = list(self.concept_tags)
         return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> FormulaRecord:
+        """Rebuild a record from `to_dict` output; unknown `source` keys are ignored and optional fields default."""
         source_data = data.get("source") or {}
         allowed = {k: v for k, v in source_data.items() if k in FormulaSource.__annotations__}
         return cls(

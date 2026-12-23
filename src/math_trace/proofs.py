@@ -23,7 +23,7 @@ assurance of their mathematical claims.
   - Modern, actively maintained
   - Strong ecosystem for mathematics
 
-- **CoqFramework:** Uses Coq (hypothetical alternative)
+- **CoqFramework:** Uses Coq (alternative implementation, currently unused)
   - Mature, long-standing ecosystem
   - Good for foundational mathematics
 
@@ -46,7 +46,7 @@ Example:
 See Also:
     - formula.py: Formula abstraction (source of claims)
     - examples/*/build_paper.py: Orchestration (optional proof layer)
-    - https://palomar.tech: Public proof registry
+    - https://palomar-registry.org: Public proof registry
 """
 
 from __future__ import annotations
@@ -162,7 +162,7 @@ class LeanFramework(ProofFramework):
 
 
 class CoqFramework(ProofFramework):
-    """Verifies theorems using Coq (hypothetical alternative).
+    """Verifies theorems using Coq (alternative implementation).
 
     RATIONALE: Coq is a mature, long-standing proof assistant with an
     excellent ecosystem. Use this if Lean becomes incompatible or we
@@ -172,8 +172,8 @@ class CoqFramework(ProofFramework):
         - Install Coq: https://coq.inria.fr/
         - Install proof-checkers via opam
 
-    This is a hypothetical implementation—currently not used but available
-    if Lean's maintenance becomes a concern.
+    This implementation is not used by the current pipeline but is kept
+    ready if Lean's maintenance becomes a concern.
 
     MIGRATION PATH: To use Coq instead of Lean, change one line:
         proof_framework = CoqFramework()

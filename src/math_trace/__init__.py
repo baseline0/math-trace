@@ -19,7 +19,7 @@ Quick start:
 
 For more examples, see:
 - examples/membrane-dynamics/ for a complete working example
-- docs/getting-started-external.md for a quick start guide
+- docs/guides/getting-started-external.md for a quick start guide
 - tests/ for usage patterns
 """
 

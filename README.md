@@ -38,7 +38,7 @@ To check the other registered reference, `epidemiology-sir` (a secondary example
 
 > turanDensity F ≤ 1 − c_r / m^((r−1)/r),
 
-with c_r given explicitly. The constant is `paperConstant` and the gap is `paperGap` in `lean_statement.lean`, copied verbatim from the upstream Lean project `xliu2022/improved-sidorenko-lean` at commit `ba6f109`.
+with c_r given explicitly. The constant is `paperConstant` and the gap is `paperGap` in `lean_statement.lean`, transcribed from the upstream Lean project `xliu2022/improved-sidorenko-lean` at commit `ba6f109` (the file notes one compile-only change: `import Mathlib` and `noncomputable`).
 
 What the reference contains:
 
@@ -74,7 +74,7 @@ The check does **not** establish:
 
 ## Add or review a reference
 
-**To review a reference:** run `just reference-check <name>`, then read `examples/<name>/generated/reference-report.json`. Its `result` field is `pass` or `fail`, and `failures` lists each reason. The reasons are: missing required files, a build step that exited non-zero, failing contract tests, no outputs, outputs that differ between two builds, an expected-hashes file that is missing or unreadable, and outputs that differ from the recorded hashes.
+**To review a reference:** run `just reference-check <name>`, then read `examples/<name>/generated/reference-report.json`. Its `result` field is `pass` or `fail`, and `failures` lists each reason. The reasons are: missing required files, a build step that exited non-zero, failing contract tests, no outputs, outputs that differ between two builds, an expected-hashes file that is missing or unreadable, outputs that differ from the recorded hashes, a changed Python version, and a changed `uv.lock` hash.
 
 **To add a reference:**
 
@@ -220,9 +220,9 @@ Palomar Registry (optional: publish formalization)
 
 #### Full Workflow
 
-1. Clone the repo and enter `examples/membrane-dynamics/`.
-2. Edit `src/model.py` with your formulas (SymPy is the source of truth), e.g. `your_formula = k * sp.binomial(n, 2)`.
-3. Update `main.typ` to use your formulas and adapt `src/simulate.py` to compute your results.
+1. Clone the repo and stay at its root: the `just` recipes run inside `examples/membrane-dynamics/` themselves.
+2. Edit `examples/membrane-dynamics/src/model.py` with your formulas (SymPy is the source of truth), e.g. `your_formula = k * sp.binomial(n, 2)`.
+3. Update `examples/membrane-dynamics/main.typ` to use your formulas and adapt `examples/membrane-dynamics/src/simulate.py` to compute your results.
 4. `just paper` to build `main.pdf`; optionally formalize in `examples/membrane-dynamics/lean/Challenge.lean` (see `examples/membrane-dynamics/lean/` for structure).
 
 Lean recipes: `just lean-health` checks an existing Lean/Mathlib install (read-only), `just lean-verify` builds the Lean project, `just lean-audit` rejects `sorryAx`, and `just lean-gauntlet` adds a forbidden-token scan.
@@ -248,13 +248,18 @@ math-trace/
 │
 ├── templates/                  # Fork-friendly domain templates
 │   ├── simple-physics/         # Classical mechanics template
-│   └── biochemistry/           # Enzyme kinetics template
+│   ├── biochemistry/           # Enzyme kinetics template
+│   ├── control-systems/        # Control theory template
+│   ├── epidemiology/           # Compartmental-model template
+│   ├── gnns/                   # Graph neural network template
+│   ├── quantum-systems/        # Quantum mechanics template
+│   └── thermodynamics/         # Thermodynamics template
 │
 ├── tests/                      # Test suite (pytest)
 │   ├── unit/                   # Unit tests (just test)
 │   ├── integration/            # Integration tests (just test-integration)
-│   ├── e2e/                    # End-to-end arXiv pipeline (just e2e-test)
-│   └── examples/               # End-to-end workflow examples
+│   ├── contract/               # Sibling-repo schema contracts
+│   └── e2e/                    # End-to-end arXiv pipeline (just e2e-test)
 │
 ├── docs/                       # Documentation (index in docs/README.md)
 │   ├── adr/                    # Architecture decisions

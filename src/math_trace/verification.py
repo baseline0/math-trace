@@ -4,15 +4,16 @@
 
 | Invariant | Source | Enforcement |
 |---|---|---|
-| Six distinct verification statuses (source, transcription, symbolic, numeric, formal, historical) | docs/AGMAI-READY.md § Verification Vocabulary | `VerificationStatus` StrEnum with test coverage |
-| Each status is independent; unverified statuses are omitted, not set to False | docs/AGMAI-READY.md § Verification Vocabulary | `VerificationRecord` dataclass rules tested |
-| Every equation must have at least one verification status | docs/AGMAI-READY.md § Verification Vocabulary | `test_equation_requires_verification` validates schema |
-| VerificationRecord fields: by (required), date (optional), note (optional) | docs/AGMAI-READY.md lines 157-169 | `test_verification_record_schema` validates structure |
+| Six distinct verification statuses (source, transcription, symbolic, numeric, formal, historical) | verification vocabulary (AGMAI-READY, absorbed into this module) | `VerificationStatus` StrEnum; `tests/unit/test_verification.py::TestVerificationStatus::test_all_six_statuses_exist`, `test_status_values_match_spec` |
+| Each status is independent; unverified statuses are omitted, not set to False | verification vocabulary | `VerificationRecord`, `EquationVerification`; `tests/unit/test_verification.py::TestVerificationIndependence::test_each_status_independent_subset_combinations` |
+| Every equation must have at least one verification status | verification vocabulary | `EquationVerification.__post_init__`; `tests/unit/test_verification.py::TestEquationVerification::test_requires_at_least_one_verification` |
+| VerificationRecord fields: by (required), date (optional), note (optional) | verification vocabulary | `VerificationRecord`; `tests/unit/test_verification.py::TestEquationVerification::test_agmai_example_json_structure`, `TestVerificationRecord::test_by_required_is_validated_in_post_init` |
 
 ---
 
-This module codifies the verification vocabulary from AGMAI-READY.md, replacing passive markdown
-with executable dataclass contracts and enum definitions.
+This module codifies the verification vocabulary agreed in the AGMAI-READY engagement, replacing passive
+markdown with executable dataclass contracts and enum definitions. That document is external to this repo
+(see CHANGELOG); this module is now the in-repo authority for the vocabulary.
 """
 
 from __future__ import annotations

@@ -24,12 +24,11 @@ We use a **three-layer system** to catch Typst syntax errors early and keep `.ty
 
 ### 1. Local (Before pushing)
 
-**Optional:** If you've installed the pre-commit hook (`pre-commit install`):
+The Typst check is **not** a pre-commit hook in this repo, so run it yourself (or rely on CI):
 
 ```bash
-$ git commit
-→ pre-commit runs scripts/check_typst.py
-→ If errors, commit is blocked with suggestions
+$ python scripts/check_typst.py
+→ If errors, it prints suggestions
 → You fix them and try again
 ```
 
@@ -85,7 +84,7 @@ MATH_TRACE_TYPST_STRICT=1 python scripts/check_typst.py
 - Warnings are reported but don't block.
 - Each error includes a suggested fix + link to docs.
 
-### Layer 2: Documentation (`docs/TYPST-GOTCHAS.md`)
+### Layer 2: Documentation (`docs/guides/typst-troubleshooting.md`)
 
 **Content:**
 - 10 common Typst pitfalls you'll encounter.
@@ -97,7 +96,7 @@ MATH_TRACE_TYPST_STRICT=1 python scripts/check_typst.py
 - You want to understand Typst's syntax quirks specific to math-trace.
 
 **Quick jump:**
-Use the **index at the top** of `TYPST-GOTCHAS.md` to find your error quickly:
+Use the **index at the top** of `typst-troubleshooting.md` to find your error quickly:
 
 ```md
 | CI error / symptom              | Section |
@@ -123,7 +122,7 @@ Use the **index at the top** of `TYPST-GOTCHAS.md` to find your error quickly:
 2. Copy its structure.
 3. Adapt formulas, figures, text for your paper.
 4. Run `just paper` to build.
-5. If CI complains, check `TYPST-GOTCHAS.md`.
+5. If CI complains, check `typst-troubleshooting.md`.
 
 ---
 
@@ -137,7 +136,7 @@ Use the **index at the top** of `TYPST-GOTCHAS.md` to find your error quickly:
    - Filename and line number
    - What went wrong (e.g., "unclosed delimiter")
 
-3. **Find the solution** in `TYPST-GOTCHAS.md`:
+3. **Find the solution** in `typst-troubleshooting.md`:
    - Use the index table at the top.
    - Or search for the error keyword.
 
@@ -161,30 +160,9 @@ Use the **index at the top** of `TYPST-GOTCHAS.md` to find your error quickly:
 
 ## Running checks locally (no CI wait)
 
-### Option 1: Pre-commit hook (recommended)
+### Option 1: Manual script run (recommended)
 
-One-time setup:
-
-```bash
-# Install pre-commit tool
-pip install pre-commit
-
-# Install the hook for this repo
-cd /path/to/math-trace
-pre-commit install
-
-# Now, every git commit will run Typst checks
-```
-
-Usage:
-
-```bash
-$ git commit  # Pre-commit runs automatically
-```
-
-### Option 2: Manual script run
-
-Anytime, without committing:
+The Typst checker is not wired into pre-commit in this repo, so run it directly:
 
 ```bash
 # Check all .typ files
@@ -197,7 +175,7 @@ python scripts/check_typst.py examples/membrane-dynamics/main.typ
 MATH_TRACE_TYPST_STRICT=1 python scripts/check_typst.py
 ```
 
-### Option 3: Typst compiler directly
+### Option 2: Typst compiler directly
 
 If you have Typst installed (`just install-typst`):
 
@@ -238,7 +216,7 @@ The linting system is designed to be easy to extend.
        Check for my custom rule.
 
        Why: [explanation]
-       See: docs/TYPST-GOTCHAS.md §X
+       See: docs/guides/typst-troubleshooting.md §X
        """
        issues = []
        for path in paths:
@@ -257,7 +235,7 @@ The linting system is designed to be easy to extend.
 
 3. **Document it:**
 
-   - Add a section to `TYPST-GOTCHAS.md`.
+   - Add a section to `typst-troubleshooting.md`.
    - Update the index table at the top.
    - Reference it in your check's `doc_section`.
 
@@ -276,7 +254,7 @@ Done! The check now runs in CI and can be used locally.
 
 - **Checker script:** `scripts/check_typst.py`
 - **CI workflow:** `.github/workflows/lint-typst.yml`
-- **Error guide:** `docs/TYPST-GOTCHAS.md`
+- **Error guide:** `docs/guides/typst-troubleshooting.md`
 - **Examples:** `examples/`, `templates/`
 - **Contributing:** `CONTRIBUTING.md`
 

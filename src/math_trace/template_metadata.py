@@ -48,6 +48,7 @@ class Problem:
     message: str
 
     def render(self) -> str:
+        """One `template: message` line, as printed by the check."""
         return f"{self.template}: {self.message}"
 
 

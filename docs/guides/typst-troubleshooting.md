@@ -8,7 +8,7 @@ When writing `.typ` files for math-trace, watch out for these common Typst synta
 
 **Target Typst version:** 0.15+ (math-trace templates)
 **Last updated:** 2026-09-18
-**See also:** [TYPST-LINTING.md](TYPST-LINTING.md) for how we check your code
+**See also:** [TYPST-LINTING.md](typst-linting.md) for how we check your code
 
 ---
 
@@ -39,7 +39,7 @@ When writing `.typ` files for math-trace, watch out for these common Typst synta
 MATH_TRACE_TYPST_STRICT=1 python scripts/check_typst.py
 ```
 
-Or in CI (if enabled). See [TYPST-LINTING.md](TYPST-LINTING.md) for details.
+Or in CI (if enabled). See [TYPST-LINTING.md](typst-linting.md) for details.
 
 **Error Message:**
 ```

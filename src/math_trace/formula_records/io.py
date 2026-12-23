@@ -20,16 +20,19 @@ from .models import FormulaRecord
 
 
 def records_to_jsonl(records: Iterable[FormulaRecord]) -> str:
+    """One sorted-key JSON object per record, each line newline-terminated, UTF-8 safe."""
     return "".join(json.dumps(r.to_dict(), sort_keys=True, ensure_ascii=False) + "\n" for r in records)
 
 
 def write_records_jsonl(records: Iterable[FormulaRecord], output: Path) -> Path:
+    """Write the records as JSONL to `output`, creating its parent directory, and return the path."""
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(records_to_jsonl(records), encoding="utf-8")
     return output
 
 
 def read_records_jsonl(path: Path) -> list[FormulaRecord]:
+    """Parse a JSONL file into records, skipping blank lines and naming the file and line of a bad one."""
     records: list[FormulaRecord] = []
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
         if not line.strip():

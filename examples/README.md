@@ -28,8 +28,8 @@ Each example is a **reference pattern** — validated by CI/CD to compile correc
 - `docs/guides/typst-linting.md` — Code quality checklist
 
 **How to use:**
-1. See it build: `cd membrane-dynamics && just paper`
-2. Copy its structure: start your own `model.py`, `main.typ`
+1. See it build: from the repo root, `just paper` (the recipe builds `examples/membrane-dynamics`)
+2. Copy its structure: start your own `src/model.py`, `main.typ`
 3. Adapt for your domain: change formulas, simulation, narrative
 
 ---
@@ -44,35 +44,35 @@ cd examples/membrane-dynamics
 
 ### Step 2: Review the files
 
-- `model.py` — How formulas are defined
-- `simulate.py` — How to run simulations
+- `src/model.py` — How formulas are defined
+- `src/simulate.py` — How to run simulations
 - `main.typ` — How to structure a paper
 - `build_paper.py` — How the build pipeline works
 
 ### Step 3: Copy and adapt
 
 ```bash
-# Copy the example to a new project
-cp -r . ../../my-research-paper
+# Copy the example to a new example directory
+cp -r examples/membrane-dynamics examples/my-research-paper
+cd examples/my-research-paper
 
 # Edit for your domain
-cd ../../my-research-paper
-vim model.py     # Change formulas
-vim simulate.py  # Change simulation
-vim main.typ     # Change narrative
+vim src/model.py     # Change formulas
+vim src/simulate.py  # Change simulation
+vim main.typ         # Change narrative
 ```
 
 ### Step 4: Build
 
 ```bash
-python build_paper.py
+uv run python build_paper.py
 ```
 
 ---
 
 ## Example structure
 
-All examples follow this pattern:
+The pipeline examples (`membrane-dynamics`, `epidemiology-sir`) follow this pattern:
 
 ```
 example-name/
@@ -92,18 +92,20 @@ example-name/
 └── [model-name]_equations.json # Auto-generated
 ```
 
+`sidorenko-turan` is a registered reference of a different shape: it has no
+`src/` pipeline, only `build_table.py`, `lean_statement.lean`,
+`formalization.json`, and `expected-hashes.json`. See the root README.
+
 ---
 
 ## CI/CD validation
 
-Every example is validated by `scripts/check_typst.py`:
+- `.github/workflows/lint-typst.yml` runs `scripts/check_typst.py` over the `.typ` files.
+- `.github/workflows/test-templates.yml` builds each complete template (`src/model.py`, `build_paper.py`).
+- The examples' pipelines are covered by the integration tests, such as
+  `tests/integration/test_membrane_end_to_end.py` and `tests/integration/test_epidemiology_sir_contract.py`.
 
-- ✅ `model.py` exports formulas without errors
-- ✅ `simulate.py` runs without errors
-- ✅ `build_paper.py` generates formulas and figures
-- ✅ `main.typ` has valid Typst syntax (compiles with diagnostics)
-
-**If an example fails CI**, it's a regression and must be fixed immediately.
+**If one of these fails**, it's a regression and must be fixed immediately.
 
 ---
 
@@ -119,20 +121,20 @@ To add another example to this directory:
 
 2. **Copy from an existing example:**
    ```bash
-   cp ../membrane-dynamics/{model,simulate,build_paper,main.typ}.py .
+   cp -r ../membrane-dynamics/{src,build_paper.py,main.typ} .
    ```
 
 3. **Adapt for your domain:**
-   - Edit `model.py`: change formulas
-   - Edit `simulate.py`: change simulation
+   - Edit `src/model.py`: change formulas
+   - Edit `src/simulate.py`: change simulation
    - Edit `main.typ`: change narrative
    - Update docstrings and comments
 
 4. **Test locally:**
    ```bash
-   python model.py
-   python simulate.py
-   python build_paper.py
+   uv run python src/model.py
+   uv run python src/simulate.py
+   uv run python build_paper.py
    ```
 
 5. **Commit:**

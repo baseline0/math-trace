@@ -13,10 +13,10 @@ cd templates/quantum-systems
 # One-command setup
 just setup
 
-# Build the paper
-just paper
+# Build this template's paper (the repo-level `just paper` builds examples/membrane-dynamics)
+uv run python build_paper.py
 
-# Run tests
+# Run the repo unit tests
 just test
 
 # View results
@@ -83,10 +83,10 @@ Every equation in `paper.typ` links to:
 
 | Equation | Method | Code Ref | Test | Benchmark |
 |----------|--------|----------|------|-----------|
-| TISE | Finite Difference | `model.py:solve_tise_fdm()` | `test_harmonic_oscillator.py` | E_n = ℏω(n+1/2) |
-| TDSE | Split-Step Fourier | `model.py:propagate_ssfm()` | `test_energy_conservation.py` | Energy preserved < 1e-6 |
-| Normalization | Trapezoidal rule | `model.py:normalize_wavefunction()` | `test_normalization.py` | ∫\|ψ\|²=1 |
-| Expectation | Numerical integration | `model.py:expectation_value()` | `test_expectation_values.py` | Hermitian properties |
+| TISE | Finite Difference | `model.py:solve_tise_fdm()` | `test_harmonic_oscillator.py::TestHarmonicEigenvalues` | E_n = ℏω(n+1/2) |
+| TDSE | Split-Step Fourier | `model.py:propagate_ssfm()` | `test_harmonic_oscillator.py::test_energy_conservation_multiple_frequencies` | Energy preserved < 1e-6 |
+| Normalization | Trapezoidal rule | `model.py:normalize_wavefunction()` | `test_harmonic_oscillator.py::TestNormalization` | ∫\|ψ\|²=1 |
+| Expectation | Numerical integration | `model.py:expectation_value()` | `test_harmonic_oscillator.py::TestExpectationValues` | Hermitian properties |
 
 ## Running Scenarios
 
@@ -315,7 +315,7 @@ This template is designed for reproducible research. To cite:
 }
 ```
 
-All figures are **deterministic** (fixed random seed) and reproducible via `just paper`.
+All figures are **deterministic** (fixed random seed) and reproducible via `uv run python build_paper.py`.
 
 ---
 

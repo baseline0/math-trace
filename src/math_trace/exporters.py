@@ -12,7 +12,8 @@ touching formula definitions or the publishing layer.
 
 ## Current Implementation
 
-- No LaTeX-to-Typst converter lives here. The production converter is `SymPyToTypst` in `generators.py`.
+- No LaTeX-to-Typst converter lives here. The production converter is `SymPyToTypst` in
+  `generators/sympy_typst.py`.
 
 ## To Swap Converters (e.g., LaTeX → MathML)
 
