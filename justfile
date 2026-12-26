@@ -260,7 +260,7 @@ docker-down:
 
 [group("docker")]
 docker-rebuild:
-    NO_CACHE=1 IMAGE=math-trace-math-trace uv run python scripts/build_image.py
+    uv run python -m fleet_base.cli.build_image --image math-trace-math-trace --no-cache
     @echo "✅ Images rebuilt"
 
 [group("docker")]

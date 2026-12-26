@@ -1,17 +1,16 @@
-"""The image build must refuse an unpublished fleet-base commit and pin the one it exports. Git and Docker are stubbed."""
+"""The image build delegates to fleet_base.cli.build_image, refuses unpublished fleet-base commits, and pins the exported SHA."""
 
 from __future__ import annotations
 
-import importlib.util
 import io
 import re
 import subprocess
-import sys
 import tarfile
 from pathlib import Path
-from types import ModuleType
 
 import pytest
+from fleet_base.cli import build_image as build_image_cli
+from typer.testing import CliRunner
 
 from math_trace.constants import REPO_ROOT
 
@@ -19,28 +18,16 @@ PINNED_SHA = "a" * 40
 
 
 @pytest.fixture
-def build_image() -> ModuleType:
-    script = REPO_ROOT / "scripts" / "build_image.py"
-    spec = importlib.util.spec_from_file_location("build_image", script)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-@pytest.fixture
-def fake_repo(tmp_path: Path, build_image: ModuleType, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Point the build at a scratch checkout so the snapshot never lands in the real repo."""
+def fake_repo(tmp_path: Path) -> tuple[Path, Path]:
+    """Return scratch (repo, fleet_base) paths so snapshots never land in the real repo."""
     repo = tmp_path / "math-trace"
     repo.mkdir()
-    monkeypatch.setattr(build_image, "REPO", repo)
-    monkeypatch.setenv("FLEET_BASE", str(tmp_path / "fleet-base"))
-    monkeypatch.setenv("FLEET_BASE_SHA", PINNED_SHA)
-    return repo
+    fleet_base = tmp_path / "fleet-base"
+    fleet_base.mkdir()
+    return repo, fleet_base
 
 
-def _stub_git(monkeypatch: pytest.MonkeyPatch, build_image: ModuleType, on_origin: bool) -> list[tuple[str, ...]]:
+def _stub_git(monkeypatch: pytest.MonkeyPatch, on_origin: bool) -> list[tuple[str, ...]]:
     """Stub `_git`: fetch and rev-parse succeed; merge-base reports whether the pinned SHA is on origin/main."""
     calls: list[tuple[str, ...]] = []
 
@@ -50,35 +37,51 @@ def _stub_git(monkeypatch: pytest.MonkeyPatch, build_image: ModuleType, on_origi
         stdout = PINNED_SHA if args[0] == "rev-parse" else ""
         return subprocess.CompletedProcess(args, returncode, stdout=stdout, stderr="")
 
-    monkeypatch.setattr(build_image, "_git", fake_git)
+    monkeypatch.setattr(build_image_cli, "_git", fake_git)
     return calls
 
 
+def test_docker_rebuild_delegates_to_canonical_fleet_base_cli() -> None:
+    """justfile docker-rebuild invokes fleet_base.cli.build_image rather than a local scripts/build_image.py copy."""
+    assert not (REPO_ROOT / "scripts" / "build_image.py").exists()
+    justfile = (REPO_ROOT / "justfile").read_text(encoding="utf-8")
+    match = re.search(r"^docker-rebuild:\n((?:[ \t]+.*\n)+)", justfile, re.MULTILINE)
+    assert match is not None, "docker-rebuild recipe not found in justfile"
+    body = match.group(1)
+    assert "fleet_base.cli.build_image" in body
+    assert "--image math-trace-math-trace" in body
+    assert "--no-cache" in body
+    assert "scripts/build_image.py" not in body
+
+
 def test_a_fleet_base_commit_not_on_origin_main_is_refused_before_any_build(
-    build_image: ModuleType,
-    fake_repo: Path,
+    fake_repo: tuple[Path, Path],
     monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
 ) -> None:
     """A snapshot the registry cannot reproduce must never be built, so the refusal happens before export or docker."""
-    _stub_git(monkeypatch, build_image, on_origin=False)
+    repo, fleet_base = fake_repo
+    _stub_git(monkeypatch, on_origin=False)
     ran: list[list[str]] = []
     monkeypatch.setattr(subprocess, "run", lambda argv, **kw: ran.append(argv))
 
-    assert build_image.main() == 1
+    result = CliRunner().invoke(
+        build_image_cli.app,
+        ["--repo", str(repo), "--fleet-base", str(fleet_base), "--fleet-base-sha", PINNED_SHA],
+    )
 
+    assert result.exit_code == 1
     assert ran == [], "no archive export or docker build may run for an unpublished fleet-base commit"
-    assert not (fake_repo / ".sibling").exists()
-    assert "not on origin/main" in capsys.readouterr().err
+    assert not (repo / ".sibling").exists()
+    assert "not on origin/main" in result.output
 
 
 def test_the_build_exports_and_pins_the_sha_it_checked(
-    build_image: ModuleType,
-    fake_repo: Path,
+    fake_repo: tuple[Path, Path],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """The snapshot exported and the docker build argument must be the same commit that passed the origin check."""
-    _stub_git(monkeypatch, build_image, on_origin=True)
+    repo, fleet_base = fake_repo
+    _stub_git(monkeypatch, on_origin=True)
     archive = io.BytesIO()
     with tarfile.open(fileobj=archive, mode="w") as tar:
         payload = b"[project]\nname = 'fleet-base'\n"
@@ -94,11 +97,27 @@ def test_the_build_exports_and_pins_the_sha_it_checked(
 
     monkeypatch.setattr(subprocess, "run", fake_run)
 
-    assert build_image.main() == 0
+    result = CliRunner().invoke(
+        build_image_cli.app,
+        [
+            "--repo",
+            str(repo),
+            "--fleet-base",
+            str(fleet_base),
+            "--fleet-base-sha",
+            PINNED_SHA,
+            "--image",
+            "math-trace-math-trace",
+            "--no-cache",
+        ],
+    )
 
+    assert result.exit_code == 0, result.output
     docker = next(argv for argv, _ in ran if argv[:2] == ["docker", "build"])
+    assert "--no-cache" in docker
     assert f"FLEET_BASE_SHA={PINNED_SHA}" in docker
-    assert (fake_repo / ".sibling" / "fleet-base" / "pyproject.toml").is_file()
+    assert "math-trace-math-trace" in docker
+    assert (repo / ".sibling" / "fleet-base" / "pyproject.toml").is_file()
 
 
 def test_the_sibling_snapshot_is_ignored_by_git() -> None:
