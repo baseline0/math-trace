@@ -419,7 +419,7 @@ version-bump VERSION:
 
     # 3. Generate changelog
     echo "   📝 Generating CHANGELOG..."
-    uv run python scripts/generate-changelog.py {{VERSION}}
+    uv run python scripts/generate-changelog.py --version {{VERSION}}
 
     # 4. Stage changes
     git add pyproject.toml src/math_trace/__init__.py CHANGELOG.md
@@ -446,7 +446,7 @@ version-bump VERSION:
 [group("maintain")]
 generate-changelog VERSION:
     @echo "📝 Generating CHANGELOG for v{{VERSION}}..."
-    uv run python scripts/generate-changelog.py {{VERSION}}
+    uv run python scripts/generate-changelog.py --version {{VERSION}}
     @echo "✅ CHANGELOG.md updated"
 
 [group("help")]

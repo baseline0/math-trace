@@ -6,6 +6,13 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
+import typer
+
+app = typer.Typer(
+    add_completion=False,
+    help="Generate CHANGELOG.md entries from conventional commits since last tag.",
+)
+
 
 def get_latest_tag() -> str | None:
     """Get the most recent git tag."""
@@ -121,15 +128,11 @@ def update_changelog(version: str, new_section: str) -> None:
     changelog_path.write_text(updated)
 
 
-def main() -> None:
+@app.command()
+def main(
+    version: str = typer.Option(..., "--version", help="Release version (e.g. 0.2.0)."),
+) -> None:
     """Generate and update CHANGELOG.md."""
-    import sys
-
-    if len(sys.argv) < 2:
-        print("Usage: generate-changelog.py <version>")
-        sys.exit(1)
-
-    version = sys.argv[1]
     latest_tag = get_latest_tag()
 
     commits = get_commits_since(latest_tag)
@@ -146,4 +149,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    app()
