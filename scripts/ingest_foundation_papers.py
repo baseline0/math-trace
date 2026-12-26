@@ -10,7 +10,6 @@ and then runs the rendering pipeline followed by a Lean verification.
 from __future__ import annotations
 
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -21,6 +20,7 @@ import typer
 from pydantic import BaseModel, Field
 
 from math_trace.constants import REPO_ROOT
+from math_trace.settings import Settings
 
 app = typer.Typer(help="Ingest foundation papers via Hermes and render Literature.lean")
 
@@ -42,7 +42,7 @@ class LitClaim(BaseModel):
 
 def _get_hermes_bin() -> str:
     candidates = [
-        os.environ.get("HERMES_BIN"),
+        Settings.from_env().hermes_bin,
         shutil.which("hermes-fleet"),
         shutil.which("hermes"),
         "/home/mark/.local/bin/hermes-fleet",

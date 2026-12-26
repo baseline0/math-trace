@@ -6,8 +6,6 @@ This package splits routes by responsibility while preserving the public
 
 from __future__ import annotations
 
-import os
-
 # Compatibility: tests monkeypatch `math_trace.server.load_extracted_paper`.
 from math_trace.arxiv_extractor import load_extracted_paper
 
@@ -62,9 +60,11 @@ __all__ = [
 if __name__ == "__main__":
     import uvicorn
 
+    from math_trace.settings import Settings
+
     uvicorn.run(
         app,
         host="127.0.0.1",
-        port=int(os.environ.get("FLEET_PORT", "8080")),
+        port=Settings.from_env().fleet_port,
         reload=True,
     )

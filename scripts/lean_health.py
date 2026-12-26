@@ -18,7 +18,6 @@ Usage:
 from __future__ import annotations
 
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -27,6 +26,8 @@ from pathlib import Path
 
 import httpx2
 import typer
+
+from math_trace.settings import Settings
 
 app = typer.Typer(help="Check that this machine can build and verify a Lean/Mathlib project.", add_completion=False)
 
@@ -48,7 +49,7 @@ def run(command: list[str], cwd: Path | None = None) -> subprocess.CompletedProc
 
 
 def elan_home() -> Path:
-    return Path(os.environ.get("ELAN_HOME", Path.home() / ".elan"))
+    return Settings.from_env().elan_home
 
 
 def check_elan(which: str | None) -> Check:

@@ -16,12 +16,13 @@ Exit codes:
   2 = Warnings found (experimental checks only)
 """
 
-import os
 import re
 import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+
+from math_trace.settings import Settings
 
 # ============================================================================
 # Issue model: unified representation of all linting findings
@@ -365,8 +366,10 @@ def main():
     all_issues.extend(check_typst_compile(typ_files))
     all_issues.extend(check_includes_exist(typ_files))
 
+    settings = Settings.from_env()
+
     # Experimental checks (opt-in via MATH_TRACE_TYPST_STRICT)
-    if os.environ.get("MATH_TRACE_TYPST_STRICT"):
+    if settings.typst_strict:
         all_issues.extend(run_regex_checks(typ_files))
         all_issues.extend(check_comment_balance(typ_files))
 
@@ -386,7 +389,7 @@ def main():
         print(issue.format_for_terminal())
 
     # Also emit GitHub Actions annotations if in CI
-    if os.environ.get("GITHUB_ACTIONS"):
+    if settings.github_actions:
         for issue in all_issues:
             print(issue.format_for_ci())
 

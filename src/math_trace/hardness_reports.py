@@ -10,7 +10,6 @@ from __future__ import annotations
 import dataclasses
 import json
 import math
-import os
 from collections import defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -108,8 +107,10 @@ def resolve_probe_root(root: str | Path | None = None) -> Path:
     if root is not None:
         candidate = Path(root).expanduser()
     else:
-        env_root = os.environ.get("LEAN_HARDNESS_PROBE_ROOT")
-        candidate = Path(env_root).expanduser() if env_root else REPO_ROOT.parent / "lean-hardness-probe"
+        from math_trace.settings import Settings
+
+        env_root = Settings.from_env().lean_hardness_probe_root
+        candidate = env_root if env_root is not None else REPO_ROOT.parent / "lean-hardness-probe"
     return candidate.resolve(strict=False)
 
 
